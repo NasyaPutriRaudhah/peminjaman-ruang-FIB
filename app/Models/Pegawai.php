@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class Pegawai extends Model
+{
+    protected $DBGroup          = 'default';
+    protected $table            = 'pegawais';
+    protected $primaryKey       = 'id';
+    protected $useAutoIncrement = true;
+    protected $insertID         = 0;
+    protected $returnType       = 'object';
+    protected $useSoftDeletes   = false;
+    protected $protectFields    = true;
+    protected $allowedFields    = [
+        'user_id',
+        'nama_kepegawaian',
+        'nama_publikasi',
+        'nama_lengkap',
+        'unit_kerja',
+        'nip',
+        'nidn',
+        'nik',
+        'kategori_staff',
+        'no_hp',
+        'ttl',
+        'jenis_kelamin',
+        'prodi',
+        'departemen_id',
+        'departemen',
+        'pangkat',
+        'golongan',
+        'tmt',
+        'agama',
+        'jabatan',
+        'tmt_fungsional',
+        'no_sk'
+    ];
+
+    // Dates
+    protected $useTimestamps = false;
+    protected $dateFormat    = 'datetime';
+    protected $createdField  = 'created_at';
+    protected $updatedField  = 'updated_at';
+    protected $deletedField  = 'deleted_at';
+
+    // Validation
+    protected $validationRules      = [];
+    protected $validationMessages   = [];
+    protected $skipValidation       = false;
+    protected $cleanValidationRules = true;
+
+    // Callbacks
+    protected $allowCallbacks = true;
+    protected $beforeInsert   = [];
+    protected $afterInsert    = [];
+    protected $beforeUpdate   = [];
+    protected $afterUpdate    = [];
+    protected $beforeFind     = [];
+    protected $afterFind      = [];
+    protected $beforeDelete   = [];
+    protected $afterDelete    = [];
+}
