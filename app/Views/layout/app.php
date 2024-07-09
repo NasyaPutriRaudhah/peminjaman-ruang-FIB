@@ -146,8 +146,8 @@
               ) ?>
 
               <li class="nav-item">
-                <a href="<?= base_url('chat/index'); ?>"
-                  class="nav-link <?= service('router')->controllerName() == '\App\Controllers\Chat' ? 'active' : ''; ?>">
+                <a href="<?//= base_url('chat/index'); ?>"
+                  class="nav-link <?//= service('router')->controllerName() == '\App\Controllers\Chat' ? 'active' : ''; ?>">
                   <i class="nav-icon fas fa-message"></i>
                   <p>Obrolan <span id="total_unread"></span></p>
                 </a>
