@@ -7000,4 +7000,111 @@ Stack trace:
 #4 /home1/eofficefib/surats/vendor/codeigniter4/framework/system/Debug/Exceptions.php(132): log_message('critical', '{message}\nin {e...', Array)
 #5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(ErrorException))
 #6 {main}
-  thrown in /home1/eofficefib/surats/vendor/codeigniter4/framework/system/Log/Ha
+  thrown in /home1/eofficefib/surats/vendor/codeigniter4/framework/system/Log/Ha[11-Jul-2024 05:19:11 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:19:15 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:19:22 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:20:18 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:20:22 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:22:05 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:22:09 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:22:12 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:22:13 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 05:22:14 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 06:57:29 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 06:57:33 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 06:57:35 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 06:57:58 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 06:58:04 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 07:38:57 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 07:39:00 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595
+[11-Jul-2024 07:39:05 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "CodeIgniter\ENVIRONMENT" in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php:595
+Stack trace:
+#0 /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php(207): CodeIgniter\CodeIgniter->bootstrapEnvironment()
+#1 /home1/eofficefib/surat/public/index.php(45): CodeIgniter\CodeIgniter->initialize()
+#2 {main}
+  thrown in /home1/eofficefib/surat/vendor/codeigniter4/framework/system/CodeIgniter.php on line 595

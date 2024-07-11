@@ -132,6 +132,7 @@ nb-configuration.xml
 /public/validasi/*
 /public/dokumen_mou/*
 /public/user_manual/*
+/public/error_log
 
 # Vim
 *.swo
