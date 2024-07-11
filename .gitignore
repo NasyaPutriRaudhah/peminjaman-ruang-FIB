@@ -1,7 +1,7 @@
 #-------------------------
 # Operating Specific Junk Files
 #-------------------------
-#/public/index.php
+/public/index.php
 /app/config/database.php
 /app/config/app.php
 # OS X
