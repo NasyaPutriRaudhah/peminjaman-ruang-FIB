@@ -638,7 +638,7 @@ class Surattugas extends SuratController
 
         // instantiate and use the dompdf class
         $dompdf  = new Dompdf();
-        $d       = "Untuk cek validasi surat, silakah buka alamat berikut:\nhttps://mipa.ugm.ac.id/validasi-surat/\n\nKode surat: " . $id;
+        $d       = "Untuk cek validasi surat, silakah buka alamat berikut:\nhttps://fib.ugm.ac.id/validasi-surat/\n\nKode surat: " . $id;
         $qr      = (new QRCode)->render($d);
         $qr_note = "<br><i><b>Dokumen ini telah ditandatangani secara elektronik. Verifikasi keabsahan dokumen dapat dilakukan dengan scan QR code berikut.</b></i>";
 
