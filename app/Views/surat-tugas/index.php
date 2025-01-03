@@ -114,7 +114,7 @@
                             <tr>
                                 <th>No</th>
                                 <th>
-                                    <?= $print_header('Nomor Surat dan Aksi', 'no_surat', $q); ?>
+                                    <?= $print_header('Nomor Surat dan Aksi2', 'no_surat', $q); ?>
                                 </th>
                                 <th>
                                     <a
