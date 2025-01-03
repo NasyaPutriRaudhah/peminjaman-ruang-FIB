@@ -18,7 +18,7 @@
                     href="<?= site_url('surattugas/create'); ?>">Tambah</a>
                 <a class="btn btn-outline-primary" title="Download Petunjuk Pembuatan Surat Tugas"
                     href="<?= base_url('/user_manual/buat_surat_tugas.pdf'); ?>">Petunjuk Pembuatan Surat Tugas</a>
-                <?php if (in_array($jenis_user, ['verifikator', 'admin', 'departemen'])) { ?>
+                <?php if (in_array($jenis_user, ['verifikator', 'admin', 'departemen']) || in_array(session('id'), ['73', '113','287'])) { ?>
                     <a class="btn btn-outline-primary" title="Download Petunjuk Verifikasi Surat Tugas"
                         href="<?= base_url('/user_manual/verifikasi_surat_tugas.pdf'); ?>">Petunjuk Verifikasi Surat
                         Tugas</a>
@@ -37,7 +37,7 @@
                     <input type="hidden" name="sort_column" value="<?= $sort_column; ?>">
                     <input type="hidden" name="sort_order" value="<?= $sort_order; ?>">
                 </div>
-                <?php if (!in_array($jenis_user, ['verifikator', 'departemen'])) { ?>
+                <?php if (!in_array($jenis_user, ['verifikator', 'departemen']) ) { ?>
                     <div class="col-sm-2">
                         <select class="form-control" name="status" id="status">
                             <option value="">Semua</option>
@@ -47,6 +47,7 @@
                         </select>
                     </div>
                 <?php } ?>
+                
                 <?php if (in_array($jenis_user, ['admin'])) { ?>
                     <div class="col-sm-2">
                         <select class="form-control" name="departemen_id" id="departemen_id">
@@ -142,7 +143,7 @@
                                     <i
                                         class="pl-2 <?= $sort_column == 'status' ? '' : 'text-white'; ?> fa-solid fa-arrow-<?= $sort_column == 'status' && $sort_order == 'desc' ? 'down' : 'up'; ?>"></i>
                                 </th>
-                                <!-- <?php if (!in_array(session('jenis_user'), ['verifikator', 'departemen'])) { ?>
+                                <!-- <?php if (!in_array(session('jenis_user'), ['verifikator', 'departemen']) || in_array(session('id'), ['113', '100'])) { ?>
                                 <th>Verifikasi Oleh</th>
                                 <?php } ?> -->
                                 <!-- <th>Aksi</th> -->
@@ -164,9 +165,11 @@
                                     ($jenis_user == 'verifikator' && !empty($row->no_surat)) ? 1 : 0,*/
                                     'share'     => '',
                                     'approve'   =>
-                                        (in_array($jenis_user, ['verifikator']) && $row->status == 1 && !empty($row->no_surat)) ||
+                                        (in_array($jenis_user, ['verifikator']) && $row->status == 1 && !empty($row->no_surat) ) ||
+                                        (in_array(session('id'), ['10', '11', '73','287']) && $row->verifikasi_verifikator == 1 )||
+                                        (in_array(session('id'), ['9', '113']) && $row->verifikasi_verifikator == 2 )||
                                         (in_array($jenis_user, ['departemen']) && $row->status == 1 && in_array($pegawai_id, [$row->kepala_pegawai_id, $row->sekretaris_pegawai_id])) ||
-                                        (in_array($jenis_user, ['dekan', 'wadek']) && $row->status == 2) ? '' : 'disabled',
+                                        (in_array($jenis_user, ['dekan', 'wadek']) && $row->verifikasi_verifikator ==  3) ? '' : 'disabled',
                                 ];
                                 ?>
                                 <tr>
@@ -220,11 +223,29 @@
                                         <?= $row->tanggal_kegiatan_selesai; ?>
                                     </td>
                                     <td
-                                        class="<?= in_array(session('jenis_user'), ['dekan', 'wadek']) ? 'bg-danger' : ''; ?>">
+                                        <?php if ($row->verifikasi_verifikator <=  3 && $row->status <= 2) {?>
+                                        class="<?= in_array(session('jenis_user'), ['dekan', 'wadek'] ) ? 'bg-danger' : ''; ?>">
                                         <?= get_status($row->status, $row->verifikasi_verifikator, $row->verifikasi_departemen); ?>
-                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-success">verifikator</span>' : ''; ?>
-                                        <?= $row->verifikasi_departemen == 1 && $row->departemen_pengusul != 'Fakultas' ? '<br><span class="badge bg-success">departemen</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">verifikator 1</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">verifikator 2</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">verifikator 3</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 4 ? '<br><span class="badge bg-success">SELESAI</span>' : ''; ?>
+                                        <?= $row->verifikasi_departemen == 1 && $row->departemen_pengusul != 'Fakultas' ? '<br><span class="badge bg-warning">departemen</span>' : ''; ?>
+                                        <?php } ?>
+                                        
+                                        <?php if ($row->verifikasi_verifikator <=  4 && $row->status == 3) {?>
+                                        class="<?= in_array(session('jenis_user'), ['dekan', 'wadek'] ) ? 'bg-success' : ''; ?>">
+                                        <?= get_status($row->status, $row->verifikasi_verifikator, $row->verifikasi_departemen); ?>
+                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">verifikator 1</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">verifikator 2</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">verifikator 3</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 4 ? '<br><span class="badge bg-primary">SELESAI</span>' : ''; ?>
+                                        <?= $row->verifikasi_departemen == 1 && $row->departemen_pengusul != 'Fakultas' ? '<br><span class="badge bg-primary">departemen</span>' : ''; ?>
+                                        <?php } ?>
+
+                                        
                                     </td>
+                                    
                                     <!-- <td>
                                         <div class="btn-group btn-group-sm" role="group">
                                             <a class="btn btn-warning <?= $akses['edit']; ?>" title="edit"

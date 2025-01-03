@@ -384,7 +384,7 @@
         $('#progressSync').hide();
         $('#progressSyncWait').show();
 
-        window.location.href = "<?= site_url('surattugas/downloadzip'); ?>/" + stamp
+        <!-- window.location.href = "<?= site_url('surattugas/downloadzip'); ?>/" + stamp -->
 
       } catch (error) {
         console.error(error);

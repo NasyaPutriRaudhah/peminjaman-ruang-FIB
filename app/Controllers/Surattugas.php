@@ -65,14 +65,17 @@ class Surattugas extends SuratController
 
         if ($id !== null) {
             $conditions[] = "surat_tugas.user_id = " . $db->escape($id);
-            $conditions[] = "JSON_CONTAINS(shares, CONCAT('[', " . $db->escape($id) . ", ']')) AND status = 3";
+            $conditions[] = "JSON_CONTAINS(shares, CONCAT('[', " . $db->escape($id) . ", ']')) AND status = 5";
+            $conditions[] = $db->escape($id) . " IN('10', '11', '73', '287') AND verifikasi_verifikator >= 1";
+            $conditions[] = $db->escape($id) . " IN('9', '113') AND verifikasi_verifikator >= 2";
         }
-
+        // Menampilkan seluruh surat tugas ke user tertentu
         if ($jenis_user !== null) {
             $conditions[] = $db->escape($jenis_user) . " IN('admin')";
             if ($gol_verifikator !== null) {
                 $conditions[] = $db->escape($jenis_user) . " IN('verifikator') AND " . $db->escape($gol_verifikator) . " = departemen.id";
             }
+            
             if ($pegawai_id !== null) {
                 $conditions[] = $db->escape($jenis_user) . " IN('dekan', 'wadek') AND status >= 2 AND penandatangan_pegawai_id = " . $db->escape($pegawai_id);
                 $conditions[] = $db->escape($jenis_user) . " IN('departemen') AND status = 3 AND departemen_pegawai_id = " . $db->escape($pegawai_id);
@@ -153,7 +156,7 @@ class Surattugas extends SuratController
         return true;
     }
 
-    public function downloadzip($dir)
+/*    public function downloadzip($dir)
     {
         // COMPRESS SURAT-SURAT KE ZIP
         $dir         = "upload/temp/$dir";
@@ -173,7 +176,7 @@ class Surattugas extends SuratController
         hapusFolder($dir);
         exit;
     }
-
+*/
     //Proses input data surat baru
     public function create()
     {
@@ -358,8 +361,14 @@ class Surattugas extends SuratController
                 if (in_array(session('id'), ['364', '365', '393', '398', '427']) && $data['status'] == 2) {
                     $data['verifikasi_verifikator'] = 1;
                 }
-                if (session('jenis_user') == 'departemen' && $data['status'] == 2) {
+                /*if (session('jenis_user') == 'departemen' && $data['status'] == 2) {
                     $data['verifikasi_departemen'] = 1;
+                }*/
+                if (in_array(session('id'),['10', '11', '73', '287']) && $data['status'] == 2 /*&& $data['verifikasi_verifikator'] == 1 */ ){
+                    $data['verifikasi_verifikator'] = 2;
+                }
+                if (in_array(session('id'),['9', '113']) && $data['status'] == 2 /*&& $data['verifikasi_verifikator'] == 2*/){
+                    $data['verifikasi_verifikator'] = 3;
                 }
                 if (!(in_array(session('jenis_user'), ['wadek', 'dekan']) && $data['status'] == 3)) {
                     $data['status'] = 1;
@@ -368,9 +377,22 @@ class Surattugas extends SuratController
         }
         $this->st->update($id, $data);
         $st = $this->st->find($id);
-        if ($st->verifikasi_verifikator == 1 && $st->verifikasi_departemen == 1 && (!in_array($st->status, [-1, 3]))) {
+        //UPDATE Value Verifikasi
+        if ($st->verifikasi_verifikator == 1 && (!in_array($st->status, [-1, 3]))) {
             $data['status'] = 2;
             $this->st->update($id, ['status' => $data['status']]);
+        }
+        if ($st->verifikasi_verifikator == 2 && (!in_array($st->status, [-1, 3]))) {
+            $data['status'] = 2;
+            $this->st->update($id, ['status' => $data['status']]);
+        }
+        if ($st->verifikasi_verifikator == 3 && (!in_array($st->status, [-1, 3]))) {
+            $data['status'] = 2;
+            $this->st->update($id, ['status' => $data['status']]);
+        }
+        if ($st->status == 3  && $st->verifikasi_verifikator == 3){
+            $data['verifikasi_verifikator'] = 4;
+            $this->st->update($id, ['verifikasi_verifikator' => $data['verifikasi_verifikator']]);
         }
         $this->create_no_surat($id);
 
@@ -434,7 +456,7 @@ class Surattugas extends SuratController
                         select null, users.id, 'surat_tugas', 'surat', '0', now(), now() from users 
                         where users.id = " . ($row->user_id ?? "''"));
                     $email = \Config\Services::email();
-                    $email->setFrom('noreply-mipa@ugm.ac.id', 'FMIPAUGM');
+                    $email->setFrom('noreply-fib@ugm.ac.id', 'FIBUGM');
                     $email->setTo($row->username);
                     $email->setSubject('Verifikasi Surat Baru');
                     $email->setMessage('Surat <a href="' . base_url("surattugas") . "?preview_id=$id" . '">' . $row->nama_surat . '</a> sudah terverifikasi.');
@@ -515,11 +537,59 @@ class Surattugas extends SuratController
             $db = \Config\Database::connect();
             $db->query("INSERT INTO notifications
                 select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
+                where id IN('10', '11', '73','287')
+            ");
+            session()->setFlashdata('success', 'Berkas berhasil disetujui');
+        }if ($id == '10') {
+            $model->update($id, ['verifikasi_verifikator' => 2, 'status' => 2]);
+            $db = \Config\Database::connect();
+            $db->query("INSERT INTO notifications
+                select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
+                where id IN('9', '113')
+            ");
+            session()->setFlashdata('success', 'Berkas berhasil disetujui');
+        }if ($id == '11') {
+            $model->update($id, ['verifikasi_verifikator' => 2, 'status' => 2]);
+            $db = \Config\Database::connect();
+            $db->query("INSERT INTO notifications
+                select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
+                where id IN('9', '113')
+            ");
+            session()->setFlashdata('success', 'Berkas berhasil disetujui');
+        }if ($id == '73') {
+            $model->update($id, ['verifikasi_verifikator' => 2, 'status' => 2]);
+            $db = \Config\Database::connect();
+            $db->query("INSERT INTO notifications
+                select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
+                where id IN('9', '113')
+            ");
+            session()->setFlashdata('success', 'Berkas berhasil disetujui');
+        }if ($id == '287') {
+            $model->update($id, ['verifikasi_verifikator' => 2, 'status' => 2]);
+            $db = \Config\Database::connect();
+            $db->query("INSERT INTO notifications
+                select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
+                where id IN('9', '113')
+            ");
+            session()->setFlashdata('success', 'Berkas berhasil disetujui');
+        }if ($id == '9') {
+            $model->update($id, ['verifikasi_verifikator' => 3, 'status' => 2]);
+            $db = \Config\Database::connect();
+            $db->query("INSERT INTO notifications
+                select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
+                where jenis_user IN('dekan', 'wadek', 'wadek1', 'wadek2', 'wadek3', 'wadek4')
+            ");
+            session()->setFlashdata('success', 'Berkas berhasil disetujui');
+        }if ($id == '113') {
+            $model->update($id, ['verifikasi_verifikator' => 3, 'status' => 2]);
+            $db = \Config\Database::connect();
+            $db->query("INSERT INTO notifications
+                select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
                 where jenis_user IN('dekan', 'wadek', 'wadek1', 'wadek2', 'wadek3', 'wadek4')
             ");
             session()->setFlashdata('success', 'Berkas berhasil disetujui');
         } elseif ($is_penandatangan) {
-            $model->update($id, ['status' => 3]);
+            $model->update($id, ['status' => 3]); 
             return $this->response->redirect(site_url("pdf/generate/$id/0/1"));
         }
         return $this->response->redirect(site_url('surattugas'));
@@ -541,7 +611,7 @@ class Surattugas extends SuratController
     {
         $email = \Config\Services::email();
 
-        $email->setFrom('noreply-mipa@ugm.ac.id', 'Your Name');
+        $email->setFrom('noreply-fib@ugm.ac.id', 'Your Name');
         $email->setTo($to);
         $email->setCC('another@another-example.com');
         $email->setBCC('them@their-example.com');

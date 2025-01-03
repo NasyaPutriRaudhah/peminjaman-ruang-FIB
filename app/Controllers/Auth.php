@@ -197,8 +197,8 @@ class Auth extends BaseController
 
                 $currentTime = date('H:i'); // Returns the current time in the format "HH:MM"
 
-                $startTime = '07:30';
-                $endTime = '08:30';
+                $startTime = '07:15';
+                $endTime = '07:30';
                 $currentDateTime = new \DateTime($currentTime);
                 $startDateTime = new \DateTime($startTime);
                 $endDateTime = new \DateTime($endTime);
