@@ -231,12 +231,12 @@
                             <td><i style="cursor:pointer;" onclick="copas($('#user_departemen').text());return false;" class="fa-solid fa-copy" title="copy"></i></td>
                         </tr>
                         <tr>
-                            <td>Pangkat</td>
-                            <td id="user_pangkat"></td>
-                            <td><i style="cursor:pointer;" onclick="copas($('#user_pangkat').text());return false;" class="fa-solid fa-copy" title="copy"></i></td>
+                            <td>Jabatan</td>
+                            <td id="user_jabatan"></td>
+                            <td><i style="cursor:pointer;" onclick="copas($('#user_jabatan').text());return false;" class="fa-solid fa-copy" title="copy"></i></td>
                         </tr>
                         <tr>
-                            <td>Golongan</td>
+                            <td>Golongan/Pangkat</td>
                             <td id="user_golongan"></td>
                             <td><i style="cursor:pointer;" onclick="copas($('#user_golongan').text());return false;" class="fa-solid fa-copy" title="copy"></i></td>
                         </tr>
@@ -445,7 +445,7 @@
                     $("#user_nip").html(ui.item.nip);
                     $("#user_prodi").html(ui.item.prodi);
                     $("#user_departemen").html(ui.item.departemen);
-                    $("#user_pangkat").html(ui.item.pangkat);
+                    $("#user_jabatan").html(ui.item.jabatan);
                     $("#user_golongan").html(ui.item.golongan);
 
                     return false;

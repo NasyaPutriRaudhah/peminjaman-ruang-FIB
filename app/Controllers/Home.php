@@ -34,7 +34,7 @@ class Home extends BaseController
     {
         $model = new PegawaiModel();
         if (empty($this->request->getGet('users'))) {
-            $dosens = $model->select('id, nama_publikasi, nip, prodi, departemen, pangkat, golongan')
+            $dosens = $model->select('id, nama_publikasi, nip, prodi, departemen, jabatan, golongan')
                 ->like('nama_publikasi', $this->request->getGet('term'))->findAll(3);
             $data = $dosens;
             return $this->response->setJSON($data);
