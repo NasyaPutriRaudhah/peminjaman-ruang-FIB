@@ -139,8 +139,7 @@ if ($row->tanggal_kegiatan_mulai == '0000-00-00') {
                 <?= $row->paragraf_baru; ?>
             </p>
         <?php endif; ?>
-        <p style="width:100%; text-align:justify; padding-right:10px;">Demikian surat tugas ini dibuat, untuk dapat
-            dilaksanakan dengan sebaik-baiknya.</p>
+        <p style="width:100%; text-align:justify; padding-right:10px;">Surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p>
     </div>
 </div>
 <div class="">
