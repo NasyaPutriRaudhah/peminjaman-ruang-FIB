@@ -66,7 +66,8 @@ class Surattugas extends SuratController
         if ($id !== null) {
             $conditions[] = "surat_tugas.user_id = " . $db->escape($id);
             $conditions[] = "JSON_CONTAINS(shares, CONCAT('[', " . $db->escape($id) . ", ']')) AND status = 5";
-            $conditions[] = $db->escape($id) . " IN('10', '11', '73', '287') AND verifikasi_verifikator >= 1";
+            $conditions[] = $db->escape($id) . " IN('11', '287') AND kategori = 'Bidang Akademik dan Kemahasiswaan' AND verifikasi_verifikator >= 1";
+            $conditions[] = $db->escape($id) . " IN('10', '73') AND kategori != 'Bidang Akademik dan Kemahasiswaan' AND verifikasi_verifikator >= 1";
             $conditions[] = $db->escape($id) . " IN('9', '113') AND verifikasi_verifikator >= 2";
         }
         // Menampilkan seluruh surat tugas ke user tertentu
