@@ -52,7 +52,7 @@
                     'Bidang Umum',
                     'Bidang Akademik dan Kemahasiswaan',
                     'Bidang Keuangan, Aset, dan Sumber Daya Manusia',
-                    'Bidang Penelitian dan Pengabdian kepada Masyarakat',
+                    'Bidang Penelitian, Publikasi, dan Pengabdian kepada Masyarakat',
                     'Bidang Alumni, Kerjasama, dan Inovasi',
                 ];
                 ?>

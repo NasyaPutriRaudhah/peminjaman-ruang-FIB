@@ -538,7 +538,7 @@ class Surattugas extends SuratController
             $db = \Config\Database::connect();
             $db->query("INSERT INTO notifications
                 select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
-                where id IN('10', '11', '73','287')
+                where id IN('73','287')
             ");
             session()->setFlashdata('success', 'Berkas berhasil disetujui');
         }if ($id == '10') {
@@ -546,7 +546,7 @@ class Surattugas extends SuratController
             $db = \Config\Database::connect();
             $db->query("INSERT INTO notifications
                 select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
-                where id IN('9', '113')
+                where id IN('113')
             ");
             session()->setFlashdata('success', 'Berkas berhasil disetujui');
         }if ($id == '11') {
@@ -554,7 +554,7 @@ class Surattugas extends SuratController
             $db = \Config\Database::connect();
             $db->query("INSERT INTO notifications
                 select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
-                where id IN('9', '113')
+                where id IN('113')
             ");
             session()->setFlashdata('success', 'Berkas berhasil disetujui');
         }if ($id == '73') {
@@ -562,7 +562,7 @@ class Surattugas extends SuratController
             $db = \Config\Database::connect();
             $db->query("INSERT INTO notifications
                 select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
-                where id IN('9', '113')
+                where id IN('113')
             ");
             session()->setFlashdata('success', 'Berkas berhasil disetujui');
         }if ($id == '287') {
@@ -570,15 +570,7 @@ class Surattugas extends SuratController
             $db = \Config\Database::connect();
             $db->query("INSERT INTO notifications
                 select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
-                where id IN('9', '113')
-            ");
-            session()->setFlashdata('success', 'Berkas berhasil disetujui');
-        }if ($id == '9') {
-            $model->update($id, ['verifikasi_verifikator' => 3, 'status' => 2]);
-            $db = \Config\Database::connect();
-            $db->query("INSERT INTO notifications
-                select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
-                where jenis_user IN('dekan', 'wadek', 'wadek1', 'wadek2', 'wadek3', 'wadek4')
+                where id IN('113')
             ");
             session()->setFlashdata('success', 'Berkas berhasil disetujui');
         }if ($id == '113') {
@@ -586,7 +578,7 @@ class Surattugas extends SuratController
             $db = \Config\Database::connect();
             $db->query("INSERT INTO notifications
                 select null, id, 'surat_tugas', 'surat', '0', now(), now() from users 
-                where jenis_user IN('dekan', 'wadek', 'wadek1', 'wadek2', 'wadek3', 'wadek4')
+                where jenis_user IN('dekan', 'wadek')
             ");
             session()->setFlashdata('success', 'Berkas berhasil disetujui');
         } elseif ($is_penandatangan) {
