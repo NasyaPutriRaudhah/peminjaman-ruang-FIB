@@ -103,7 +103,7 @@ class Surattugas extends SuratController
             $this->st->where("p.departemen_id", $departemen_id);
         }
 
-        if ($jenis_user === 'dekan' || $jenis_user === 'wadek') {
+        if ($jenis_user === 'dekan' || $jenis_user === 'wadek' || $id === '9' || $id === '113' || $id === '10' || $id === '11' || $id === '73' || $id === '287' || $jenis_user === 'verifikator') {
             $this->st->orderBy('status', 'asc');
         }
 
