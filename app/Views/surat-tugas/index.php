@@ -226,9 +226,9 @@
                                         <?php if ($row->verifikasi_verifikator <=  3 && $row->status <= 2) {?>
                                         class="<?= in_array(session('jenis_user'), ['dekan', 'wadek'] ) ? 'bg-danger' : ''; ?>">
                                         <?= get_status($row->status, $row->verifikasi_verifikator, $row->verifikasi_departemen); ?>
-                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">verifikator 1</span>' : ''; ?>
-                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">verifikator 2</span>' : ''; ?>
-                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">verifikator 3</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">Verifikator Enumerator</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">Verifikator K. Tim Kerja</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">Verifikator KKA</span>' : ''; ?>
                                         <?= $row->verifikasi_verifikator == 4 ? '<br><span class="badge bg-success">SELESAI</span>' : ''; ?>
                                         <?= $row->verifikasi_departemen == 1 && $row->departemen_pengusul != 'Fakultas' ? '<br><span class="badge bg-warning">departemen</span>' : ''; ?>
                                         <?php } ?>
@@ -236,9 +236,9 @@
                                         <?php if ($row->verifikasi_verifikator <=  4 && $row->status == 3) {?>
                                         class="<?= in_array(session('jenis_user'), ['dekan', 'wadek'] ) ? 'bg-success' : ''; ?>">
                                         <?= get_status($row->status, $row->verifikasi_verifikator, $row->verifikasi_departemen); ?>
-                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">verifikator 1</span>' : ''; ?>
-                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">verifikator 2</span>' : ''; ?>
-                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">verifikator 3</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">Verifikator Enumerator</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">Verifikator K. Tim Kerja</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">Verifikator KKA</span>' : ''; ?>
                                         <?= $row->verifikasi_verifikator == 4 ? '<br><span class="badge bg-primary">SELESAI</span>' : ''; ?>
                                         <?= $row->verifikasi_departemen == 1 && $row->departemen_pengusul != 'Fakultas' ? '<br><span class="badge bg-primary">departemen</span>' : ''; ?>
                                         <?php } ?>
