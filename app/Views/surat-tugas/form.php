@@ -52,7 +52,7 @@
                     'Bidang Umum',
                     'Bidang Akademik dan Kemahasiswaan',
                     'Bidang Keuangan, Aset, dan Sumber Daya Manusia',
-                    'Bidang Penelitian dan Pengabdian kepada Masyarakat',
+                    'Bidang Penelitian, Publikasi, dan Pengabdian kepada Masyarakat',
                     'Bidang Alumni, Kerjasama, dan Inovasi',
                 ];
                 ?>
@@ -185,7 +185,7 @@
                             <tr>
                                 <th style="width: 2.5%;">No</th>
                                 <th style="width: 45%;">Nama</th>
-                                <th style="width: 25%;">NIP/NIKA</th>
+                                <th style="width: 25%;">NIP</th>
                                 <th style="width: 25%;">Keterangan</th>
                             </tr>
                         </thead>
