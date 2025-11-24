@@ -42,7 +42,7 @@
                         <select class="form-control" name="status" id="status">
                             <option value="">Semua</option>
                             <option value="1" <?= $status == '1' ? 'selected' : ''; ?>>Baru</option>
-                            <option value="2" <?= $status == '2' ? 'selected' : ''; ?>>Sudah Disetujui</option>
+                            <option value="2" <?= $status == '2' ? 'selected' : ''; ?>>Sudah Disetujui </option>
                             <option value="3" <?= $status == '3' ? 'selected' : ''; ?>>Sudah Ditandatangani</option>
                         </select>
                     </div>
