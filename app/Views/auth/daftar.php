@@ -9,7 +9,7 @@
                     <div class="text-xs-center text-md-left">
                         <a class="px-demo-brand px-demo-brand-lg" href="#"><img src="https://simaster.ugm.ac.id/ugmfw-assets/images/ugm.png" alt="Logo UGM" width="70px" height="70px" /></a>
                         <div class="font-size-18 m-t-1 line-height-1">
-                            <strong>FAKULTAS MATEMATIKA DAN ILMU PENGETAHUAN ALAM</strong>
+                            <strong>FAKULTAS ILMU BUDAYA</strong>
                         </div>
                         <div class="font-size-18 m-t-1 line-height-1">
                             Universitas Gadjah Mada<br />
@@ -26,7 +26,7 @@
                 </style>
                 <div class="box-cell col-md-7">
                     <div class="p-x-4 p-t-2 p-b-3" id="page-signin-form">
-                        <h2>Pendaftaran Mahasiswa MIPA</h2>
+                        <h2>Pendaftaran Mahasiswa FIB</h2>
                         <div style="color:red;"><?php echo session()->getFlashdata('error'); ?></div>
                         <div style="color:green;"><?php echo session()->getFlashdata('success'); ?></div>
                         <form method="post" action="<?= base_url(); ?>/auth/simpan_mhs" onsubmit="return validateForm()">
@@ -86,8 +86,8 @@
         </div>
 
         <div class="text-xs-center m-t-2 font-weight-bold font-size-14 text-white" id="px-demo-signup-link">
-            Copyright &#0169; Fakultas Matematika Dan Ilmu Pengetahuan Alam 2024<br />
-            <small><b>UGM</b> Framework 3.2</small>
+            Copyright &#0169; FMIPA + FIB 2025<br />
+            <small><b>UGM</b> Framework 4.2.5</small>
         </div>
     </div>
 </div>

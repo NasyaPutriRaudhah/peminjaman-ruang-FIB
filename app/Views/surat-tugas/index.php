@@ -519,7 +519,7 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-12">
-                <h1 class="m-0">Surat Tugas</h1>
+                <h1 class="m-0">Surat Tugas FIB</h1>
             </div>
         </div>
     </div>
@@ -556,7 +556,7 @@
                         <select class="form-control" name="status" id="status">
                             <option value="">Semua</option>
                             <option value="1" <?= $status == '1' ? 'selected' : ''; ?>>Baru</option>
-                            <option value="2" <?= $status == '2' ? 'selected' : ''; ?>>Terverifikasi</option>
+                            <option value="2" <?= $status == '2' ? 'selected' : ''; ?>>Sudah Disetujui </option>
                             <option value="3" <?= $status == '3' ? 'selected' : ''; ?>>Sudah Ditandatangani</option>
                         </select>
                     </div>
@@ -740,9 +740,9 @@
                                         <?php if ($row->verifikasi_verifikator <=  3 && $row->status <= 2) {?>
                                         class="<?= in_array(session('jenis_user'), ['dekan', 'wadek'] ) ? 'bg-danger' : ''; ?>">
                                         <?= get_status($row->status, $row->verifikasi_verifikator, $row->verifikasi_departemen); ?>
-                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">Verifikator Enumerator</span>' : ''; ?>
-                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">Verifikator K. Tim Kerja</span>' : ''; ?>
-                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">Verifikator KKA</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">Enumerator</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">K. Tim Kerja</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">KKA</span>' : ''; ?>
                                         <?= $row->verifikasi_verifikator == 4 ? '<br><span class="badge bg-success">SELESAI</span>' : ''; ?>
                                         <?= $row->verifikasi_departemen == 1 && $row->departemen_pengusul != 'Fakultas' ? '<br><span class="badge bg-warning">departemen</span>' : ''; ?>
                                         <?php } ?>
@@ -750,9 +750,9 @@
                                         <?php if ($row->verifikasi_verifikator <=  4 && $row->status == 3) {?>
                                         class="<?= in_array(session('jenis_user'), ['dekan', 'wadek'] ) ? 'bg-success' : ''; ?>">
                                         <?= get_status($row->status, $row->verifikasi_verifikator, $row->verifikasi_departemen); ?>
-                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">Verifikator Enumerator</span>' : ''; ?>
-                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">Verifikator K. Tim Kerja</span>' : ''; ?>
-                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">Verifikator KKA</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 1 ? '<br><span class="badge bg-warning">Enumerator</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 2 ? '<br><span class="badge bg-warning">K. Tim Kerja</span>' : ''; ?>
+                                        <?= $row->verifikasi_verifikator == 3 ? '<br><span class="badge bg-warning">KKA</span>' : ''; ?>
                                         <?= $row->verifikasi_verifikator == 4 ? '<br><span class="badge bg-primary">SELESAI</span>' : ''; ?>
                                         <?= $row->verifikasi_departemen == 1 && $row->departemen_pengusul != 'Fakultas' ? '<br><span class="badge bg-primary">departemen</span>' : ''; ?>
                                         <?php } ?>
