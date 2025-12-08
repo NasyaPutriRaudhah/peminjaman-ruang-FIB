@@ -100,6 +100,9 @@
                 </li>
               <?php endif; ?>
 
+
+
+
               <li class="nav-item">
                 <a href="<?= site_url('surattugas'); ?>"
                   class="nav-link <?= service('router')->controllerName() == '\App\Controllers\Surattugas' ? 'active' : ''; ?>">
@@ -137,6 +140,47 @@
               </li>
             <?php endif; ?>
 
+      <!-- Awal pembatasan tampilan menu untuk uji coba -->
+
+            <?php if (in_array(session('jenis_user'), ['admin', 'verifikator', 'tendik'])): ?>
+
+
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="nav-icon fas fa-circle"></i>
+                <p>
+                  Pendadaran Tugas Akhir
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+              </a>
+              <ul class="nav nav-treeview" style="display: none;">
+
+                <?= menu(
+                  visible: (!in_array(session('jenis_user'), ['mahasiswa', 'hima'])),
+                  routeName: 'bimbinganta',
+                  icon: 'circle',
+                  label: 'Bimbingan/Ujian TA',
+                  dijorokin: true,
+                ) ?>
+
+                <?= menu(
+                  visible: in_array(session('jenis_user'), ['admin', 'mahasiswa', 'dosen']),
+                  routeName: 'ujian',
+                  icon: 'circle',
+                  label: 'Ujian Pendadaran',
+                  dijorokin: true,
+                ) ?>
+
+              </ul>
+            </li>
+
+
+
+            <?php endif; ?>
+<!-- Akhir pembatasan tampilan menu untuk uji coba -->
+
+            
+
             <?php if (!in_array(session('jenis_user'), ['mahasiswa', 'hima'])): ?>
               <?= menu(
                 visible: in_array(session('jenis_user'), ['admin', 'verifikator', 'tendik', 'dekan', 'wadek', 'dosen', 'departemen']),
@@ -153,6 +197,7 @@
                 </a>
               </li>
             <?php endif; ?>
+
           </ul>
         </nav>
         <!-- /.sidebar-menu -->
