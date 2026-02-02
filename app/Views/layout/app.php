@@ -183,7 +183,7 @@
 
             <?php if (!in_array(session('jenis_user'), ['mahasiswa', 'hima'])): ?>
               <?= menu(
-                visible: in_array(session('jenis_user'), ['admin', 'verifikator', 'tendik', 'dekan', 'wadek', 'dosen', 'departemen']),
+                visible: in_array(session('jenis_user'), ['admin']),//'verifikator', 'tendik', 'dekan', 'wadek', 'dosen', 'departemen'
                 routeName: 'penomoransurat',
                 icon: 'list-ol',
                 label: 'Penomoran Surat',
