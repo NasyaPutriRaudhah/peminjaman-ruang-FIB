@@ -85,6 +85,10 @@ $console->showHeader($suppress);
 // fire off the command in the main framework.
 $response = $console->run();
 
-if ($response->getStatusCode() >= 300) {
+if ($response instanceof \CodeIgniter\HTTP\ResponseInterface && $response->getStatusCode() >= 300) {
     exit($response->getStatusCode());
+}
+
+if (is_int($response) && $response !== 0) {
+    exit($response);
 }

@@ -121,7 +121,10 @@ class Auth extends BaseController
         $users     = new UserModel();
         $pegawais  = new PegawaiModel();
         $mahasiswa = new MahasiswaModel();
-        $username  = $this->request->getVar('username');
+        $username  = trim((string) $this->request->getVar('username'));
+        if (strtolower($username) === 'kka@ugm.ac.id') {
+            $username = 'kka.fib@ugm.ac.id';
+        }
         $password  = $this->request->getVar('password');
         $dataUser  = $users->where([
             'username' => $username,
@@ -204,6 +207,10 @@ class Auth extends BaseController
                 $endDateTime = new \DateTime($endTime);
                 $isBetween = ($currentDateTime >= $startDateTime) && ($currentDateTime <= $endDateTime);
                 session()->setFlashdata('sync_staff', $isBetween ? true : false);
+
+                if ($dataUser->jenis_user === 'verifikator') {
+                    return redirect()->to(site_url('suratpeminjaman/dashboard'));
+                }
 
                 return redirect()->to(base_url('home'));
             } else {

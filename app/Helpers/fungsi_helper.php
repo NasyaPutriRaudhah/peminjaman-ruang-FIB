@@ -27,6 +27,9 @@ function get_status($code = '', $verifikasi_verifikator = '', $verifikasi_depart
         case 3:
             $status = 'Sudah Ditandatangani';
             break;
+        case -2:
+            $status = 'Ditolak';
+            break;
         default:
             $status = 'Masih Draft';
             break;
@@ -108,31 +111,36 @@ function activeMenu($route)
 function format_date($dateString, $format = 'j F Y, H:i')
 {
     if (!empty($dateString)) {
-        $time = Time::createFromFormat('Y-m-d H:i:s', $dateString, 'UTC');
+        $dateString = trim((string) $dateString);
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateString)) {
+            $time = Time::createFromFormat('Y-m-d H:i:s', $dateString . ' 00:00:00', 'UTC');
+        } else {
+            try {
+                $time = Time::createFromFormat('Y-m-d H:i:s', $dateString, 'UTC');
+            } catch (\Throwable $e) {
+                $time = Time::parse($dateString, 'UTC');
+            }
+        }
         $time->setTimezone('Asia/Jakarta');
 
         $formattedDate = $time->format($format);
 
         $indonesianMonths = [
-            1  => 'Januari',
-            2  => 'Februari',
-            3  => 'Maret',
-            4  => 'April',
-            5  => 'Mei',
-            6  => 'Juni',
-            7  => 'Juli',
-            8  => 'Agustus',
-            9  => 'September',
-            10 => 'Oktober',
-            11 => 'November',
-            12 => 'Desember'
+            'January'   => 'Januari',
+            'February'  => 'Februari',
+            'March'     => 'Maret',
+            'April'     => 'April',
+            'May'       => 'Mei',
+            'June'      => 'Juni',
+            'July'      => 'Juli',
+            'August'    => 'Agustus',
+            'September' => 'September',
+            'October'   => 'Oktober',
+            'November'  => 'November',
+            'December'  => 'Desember',
         ];
 
-        $formattedDate = str_replace(
-            date('F'),
-            $indonesianMonths[TIme::createFromFormat('F', date('F'))->format('n')],
-            $formattedDate
-        );
+        $formattedDate = strtr($formattedDate, $indonesianMonths);
 
         return $formattedDate;
     }
@@ -239,4 +247,14 @@ function toFileCompatible($inputString)
     $outputString = substr($outputString, 0, 255);
 
     return $outputString;
+}
+
+function peminjaman_gedung_ids_for_departemen($departemen_id)
+{
+    return \App\Libraries\PeminjamanGedung::idsForDepartemen($departemen_id);
+}
+
+function peminjaman_is_kendaraan_dinas($gedung)
+{
+    return \App\Libraries\PeminjamanGedung::isKendaraanDinas($gedung);
 }

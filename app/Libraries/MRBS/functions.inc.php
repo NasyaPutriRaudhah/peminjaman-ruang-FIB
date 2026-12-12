@@ -642,13 +642,20 @@ function this_page(bool $with_query_string=false, string $suffix='') : string
 {
   global $server;
 
-  if ((!isset($server['SCRIPT_NAME']) || ($server['SCRIPT_NAME'] === '') && !is_cli()))
+  if (!empty($GLOBALS['mrbs_current_page']))
   {
-    trigger_error('$_SERVER["SCRIPT_NAME"] is empty.  Check your server configuration.', E_USER_NOTICE);
+    $result = basename($GLOBALS['mrbs_current_page'], $suffix);
   }
+  else
+  {
+    if ((!isset($server['SCRIPT_NAME']) || ($server['SCRIPT_NAME'] === '') && !is_cli()))
+    {
+      trigger_error('$_SERVER["SCRIPT_NAME"] is empty.  Check your server configuration.', E_USER_NOTICE);
+    }
 
-  // We use basename() because the full name causes problems when reverse proxies are being used.
-  $result = basename($server['SCRIPT_NAME'], $suffix);
+    // We use basename() because the full name causes problems when reverse proxies are being used.
+    $result = basename($server['SCRIPT_NAME'], $suffix);
+  }
   $result = $result == 'index.php' ? '' : $result;
 
   // Get the query string if required
@@ -775,6 +782,22 @@ function remove_query_parameter(string $location, string $name) : string
 function multisite(string $location) : string
 {
   global $multisite, $site;
+
+  // Map relative MRBS PHP page URLs to CodeIgniter's Suratpeminjaman::mrbs / mrbsview routes
+  if (function_exists('site_url') && !preg_match('#^(https?:)?//#i', $location) && !str_starts_with($location, '/'))
+  {
+    $path = parse_url($location, PHP_URL_PATH) ?? '';
+    $query = parse_url($location, PHP_URL_QUERY);
+    if ($path === '' || $path === 'index.php')
+    {
+      $location = site_url('suratpeminjaman/mrbsview') . ($query !== null && $query !== '' ? '?' . $query : '');
+    }
+    elseif (preg_match('/^[a-zA-Z0-9_\/|]+\.php$/', $path) && !str_starts_with($path, 'mrbs/'))
+    {
+      $mappedPath = str_replace('/', '|', $path);
+      $location = site_url('suratpeminjaman/mrbs/' . $mappedPath) . ($query !== null && $query !== '' ? '?' . $query : '');
+    }
+  }
 
   // Add the site, if there is one, to the query string
   if ($multisite && isset($site) && ($site !== ''))

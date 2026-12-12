@@ -46,4 +46,58 @@ class SuratPeminjamanEntity extends Entity
             ->where('surat_peminjaman_id', $this->attributes['id'])
             ->findAll();
     }
+
+    function getNamaTembusan($tembusan_ids = null)
+    {
+        $raw = $tembusan_ids ?? ($this->attributes['tembusan_ids'] ?? null);
+        if (empty($raw)) {
+            return [];
+        }
+
+        $ids = is_array($raw) ? $raw : json_decode((string) $raw, true);
+        if (!is_array($ids) || empty($ids)) {
+            return [];
+        }
+
+        $ids = array_values(array_filter(array_map('intval', $ids)));
+        if (empty($ids)) {
+            return [];
+        }
+
+        $db = \Config\Database::connect();
+        $rows = $db->table('pegawais p')
+            ->select('p.id, p.nama_publikasi, u.nama, vp.golongan')
+            ->join('users u', 'u.id = p.user_id', 'left')
+            ->join('verifikator_peminjaman vp', 'vp.pegawai_id = p.id', 'left')
+            ->whereIn('p.id', $ids)
+            ->orderBy('vp.golongan', 'ASC')
+            ->get()
+            ->getResult();
+
+        $names = [];
+        foreach ($rows as $row) {
+            $label = $row->nama ?: $row->nama_publikasi;
+            if (!empty($row->golongan)) {
+                $label .= ' (Tahap ' . (int) $row->golongan . ')';
+            }
+            $names[] = $label;
+        }
+
+        return $names;
+    }
+
+    function getVerifikasiHistory()
+    {
+        $db = \Config\Database::connect();
+        return $db->table('surat_peminjaman_verifikasi spv')
+            ->select('spv.*, u.nama AS nama_verifikator, u.username AS email_verifikator, tu.nama AS nama_target')
+            ->join('users u', 'u.id = spv.user_id', 'left')
+            ->join('pegawais tp', 'tp.id = spv.target_pegawai_id', 'left')
+            ->join('users tu', 'tu.id = tp.user_id', 'left')
+            ->where('spv.surat_peminjaman_id', $this->attributes['id'])
+            ->orderBy('spv.created_at', 'ASC')
+            ->orderBy('spv.id', 'ASC')
+            ->get()
+            ->getResult();
+    }
 }

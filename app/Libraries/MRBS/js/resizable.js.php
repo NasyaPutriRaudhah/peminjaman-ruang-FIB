@@ -850,7 +850,7 @@ $(document).on('page_ready', function() {
           {
             if (downHandler.originalLink !== undefined)
             {
-              window.location = downHandler.originalLink;
+              window.top.location = downHandler.originalLink;
             }
             else
             {
@@ -860,31 +860,65 @@ $(document).on('page_ready', function() {
             return;
           }
           <?php
-          // Otherwise get the selected parameters and go to the edit_entry page
+          // Redirect dragged time range to CodeIgniter suratpeminjaman/create
           ?>
-          var queryString = 'drag=1';  <?php // Says that we've come from a drag select ?>
-          queryString += '&area=' + args.area;
-          queryString += '&start_seconds=' + params.seconds[0];
-          queryString += '&end_seconds=' + params.seconds[params.seconds.length - 1];
+          var pad2 = function(n) { return (n < 10 ? '0' : '') + n; };
+          var secToHm = function(sec) {
+            var s = parseInt(sec, 10) || 0;
+            var h = Math.floor(s / 3600);
+            var m = Math.floor((s % 3600) / 60);
+            return pad2(h) + ':' + pad2(m);
+          };
+          var jamMulai = secToHm(params.seconds[0]);
+          var jamSelesai = secToHm(params.seconds[params.seconds.length - 1]);
+          var createBaseUrl = <?= json_encode(site_url('suratpeminjaman/create')) ?>;
+          var blocks = [];
+
           if (args.view === 'day')
           {
-            for (var i=0; i<params.room.length; i++)
+            for (var i = 0; i < params.room.length; i++)
             {
-              queryString += '&rooms[]=' + params.room[i];
+              blocks.push({
+                ruang_id: String(params.room[i]),
+                area: String(args.area || ''),
+                tanggal_mulai: args.pageDate,
+                jam_mulai: jamMulai,
+                tanggal_selesai: args.pageDate,
+                jam_selesai: jamSelesai
+              });
             }
-            queryString += '&start_date=' + args.pageDate;
           }
-          else <?php // it's a week ?>
+          else
           {
-            queryString += '&rooms[]=' + args.room;
-            queryString += '&start_date=' + params.date[0];
-            queryString += '&end_date=' + params.date[params.date.length - 1];
+            for (var j = 0; j < params.date.length; j++)
+            {
+              blocks.push({
+                ruang_id: String(args.room),
+                area: String(args.area || ''),
+                tanggal_mulai: params.date[j],
+                jam_mulai: jamMulai,
+                tanggal_selesai: params.date[j],
+                jam_selesai: jamSelesai
+              });
+            }
           }
-          if (args.site)
+
+          if (blocks.length === 1)
           {
-            queryString += '&site=' + encodeURIComponent(args.site);
+            var b = blocks[0];
+            var qs = 'prefill=1&from_calendar=1' +
+              '&ruang_id=' + encodeURIComponent(b.ruang_id) +
+              '&area=' + encodeURIComponent(b.area) +
+              '&tanggal_mulai=' + encodeURIComponent(b.tanggal_mulai) +
+              '&jam_mulai=' + encodeURIComponent(b.jam_mulai) +
+              '&tanggal_selesai=' + encodeURIComponent(b.tanggal_selesai) +
+              '&jam_selesai=' + encodeURIComponent(b.jam_selesai);
+            window.top.location = createBaseUrl + '?' + qs;
           }
-          window.location = 'edit_entry.php?' + queryString;
+          else if (blocks.length > 1)
+          {
+            window.top.location = createBaseUrl + '?prefill=1&from_calendar=1&blocks=' + encodeURIComponent(JSON.stringify(blocks));
+          }
         };
 
 

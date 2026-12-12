@@ -14,7 +14,9 @@ function _tbl($short_name, $include_schema=true)
     throw new \Exception('$short_name not set.');
   }
 
-  $result = $db_tbl_prefix . $short_name;
+  $result = in_array($short_name, array('area', 'entry', 'room'), true)
+    ? $short_name
+    : $db_tbl_prefix . $short_name;
 
   // Prepend the schema name if set and form a qualified name for all databases
   // other than MySQL, which is one of the few that doesn't support schemas.
@@ -65,6 +67,12 @@ function get_table_short_name(string $table) : string
   else
   {
     $result = $table;
+  }
+
+  // The booking integration exposes these tables as unprefixed database views.
+  if (in_array($result, array('area', 'entry', 'room'), true))
+  {
+    return $result;
   }
 
   // Strip the prefix off the table name

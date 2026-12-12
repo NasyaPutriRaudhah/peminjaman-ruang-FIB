@@ -42,6 +42,17 @@ if (method_exists(mrbs_session(), 'processForm'))
   mrbs_session()->processForm();
 }
 
+// Sinkronisasi session user CodeIgniter ke MRBS agar halaman seperti import.php, report.php, dll.
+// memiliki akses user yang terautentikasi.
+if (function_exists('session') && session('id'))
+{
+  $ciUser = new User(session('id'));
+  $ciUser->display_name = session('nama');
+  $ciUser->email = session('username');
+  $ciUser->level = 2;
+  $_SESSION['user'] = $ciUser;
+}
+
 // If we're in kiosk mode make sure somebody's not trying to get to anywhere other than
 // index.php with a kiosk query string parameter, kiosk.php or one of the js/***.js.php pages.
 if (is_kiosk_mode() &&

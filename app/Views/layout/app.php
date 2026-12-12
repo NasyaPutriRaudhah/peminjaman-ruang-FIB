@@ -28,9 +28,16 @@
   <?= $this->renderSection('css') ?>
 </head>
 
-<body class="hold-transition sidebar-mini">
+<?php $hideSidebar = (string) (request()->getGet('from_calendar') ?? '') === '1'; ?>
+<body class="hold-transition sidebar-mini<?= $hideSidebar ? ' sidebar-collapse' : '' ?>">
+  <?php if ($hideSidebar): ?>
+  <style>
+    .main-sidebar { display: none !important; }
+    .content-wrapper, .main-footer, .main-header { margin-left: 0 !important; }
+  </style>
+  <?php endif; ?>
   <div class="wrapper">
-    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <aside class="main-sidebar sidebar-dark-primary elevation-4"<?= $hideSidebar ? ' style="display:none;"' : '' ?>>
       <!-- Brand Logo -->
       <a href="<?= base_url(); ?>" class="brand-link" style="text-decoration:none;">
         <img src="https://ugm.ac.id/wp-content/uploads/2022/11/ugm_header.png" alt="UGM" class="brand-image"
@@ -140,46 +147,33 @@
               </li>
             <?php endif; ?>
 
-      <!-- Awal pembatasan tampilan menu untuk uji coba -->
-
-            <?php if (in_array(session('jenis_user'), ['admin', 'verifikator', 'tendik'])): ?>
-
-
-            <li class="nav-item">
-              <a href="#" class="nav-link">
-                <i class="nav-icon fas fa-circle"></i>
-                <p>
-                  Pendadaran Tugas Akhir
-                  <i class="right fas fa-angle-left"></i>
-                </p>
-              </a>
-              <ul class="nav nav-treeview" style="display: none;">
-
-                <?= menu(
-                  visible: (!in_array(session('jenis_user'), ['mahasiswa', 'hima'])),
-                  routeName: 'bimbinganta',
-                  icon: 'circle',
-                  label: 'Bimbingan/Ujian TA',
-                  dijorokin: true,
-                ) ?>
-
-                <?= menu(
-                  visible: in_array(session('jenis_user'), ['admin', 'mahasiswa', 'dosen']),
-                  routeName: 'ujian',
-                  icon: 'circle',
-                  label: 'Ujian Pendadaran',
-                  dijorokin: true,
-                ) ?>
-
-              </ul>
-            </li>
-
-
-
+            <?php
+            $verifikatorRow = $db->table('verifikator_peminjaman')
+              ->where('user_id', session('id'))
+              ->get()
+              ->getRow();
+            $jml_notif_peminjaman = $db->table('notifications')
+              ->where('notification_type', 'surat_peminjaman')
+              ->where('user_id', session('id'))
+              ->where('status', '0')
+              ->where('notification_message !=', 'surat')
+              ->countAllResults();
+            $notif_peminjaman = $jml_notif_peminjaman > 0
+              ? '<span class="badge bg-danger">' . $jml_notif_peminjaman . '</span>'
+              : '';
+            ?>
+            <?php if ($verifikatorRow): ?>
+              <?= menu(
+                routeName: 'suratpeminjaman/dashboard',
+                icon: 'tachometer-alt',
+                label: 'Dashboard Verifikator ' . $notif_peminjaman,
+              ) ?>
             <?php endif; ?>
-<!-- Akhir pembatasan tampilan menu untuk uji coba -->
-
-            
+            <?= menu(
+              routeName: 'suratpeminjaman',
+              icon: 'calendar-check',
+              label: 'Peminjaman Ruang' . $notif_peminjaman,
+            ) ?>
 
             <?php if (!in_array(session('jenis_user'), ['mahasiswa', 'hima'])): ?>
               <?= menu(

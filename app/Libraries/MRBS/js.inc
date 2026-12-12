@@ -4,8 +4,29 @@ namespace MRBS;
 
 function script($src, $add_version=false)
 {
-  if(str_contains($src, 'mrbs_assets')) { 
-    $src = base_url() . $src;
+  $assetMap = [
+    'mrbs_assets/jquery/jquery-3.7.0.js'                    => '/plugins/jquery/jquery.js',
+    'mrbs_assets/jquery/jquery-3.7.0.min.js'                => '/plugins/jquery/jquery.min.js',
+    'mrbs_assets/jquery/jquery-migrate-3.4.0.js'            => 'https://code.jquery.com/jquery-migrate-3.4.0.js',
+    'mrbs_assets/jquery/jquery-migrate-3.4.0.min.js'        => 'https://code.jquery.com/jquery-migrate-3.4.0.min.js',
+    'mrbs_assets/jquery/ui/jquery-ui.js'                    => '/plugins/jquery-ui/jquery-ui.js',
+    'mrbs_assets/jquery/ui/jquery-ui.min.js'                => '/plugins/jquery-ui/jquery-ui.min.js',
+    'mrbs_assets/js/flatpickr/flatpickr.min.js'             => 'https://cdn.jsdelivr.net/npm/flatpickr',
+    'mrbs_assets/jquery/select2/dist/js/select2.full.min.js'=> '/plugins/select2/js/select2.full.min.js',
+    'mrbs_assets/jquery/datatables/datatables.js'           => '/plugins/datatables/jquery.dataTables.js',
+    'mrbs_assets/jquery/datatables/datatables.min.js'       => '/plugins/datatables/jquery.dataTables.min.js',
+  ];
+
+  $cleanSrc = strtok($src, '?');
+  if (isset($assetMap[$cleanSrc])) {
+    $src = $assetMap[$cleanSrc];
+    $add_version = false;
+  } elseif (str_contains($src, 'mrbs_assets')) {
+    return;
+  } elseif (str_starts_with($src, 'mrbs/')) {
+    $src = site_url('suratpeminjaman/' . $src);
+  } elseif (str_starts_with($src, 'js/') && str_ends_with(parse_url($src, PHP_URL_PATH) ?? '', '.php')) {
+    $src = site_url('suratpeminjaman/mrbs/' . str_replace('/', '|', $src));
   }
   echo '<script src="';
   $value = ($add_version) ? add_version($src) : $src;

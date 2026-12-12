@@ -197,15 +197,43 @@ function cell_html(array $cell, array $query_vars, bool $is_invalid = false) : s
       else
       {
         $vars = ($enable_periods) ? $query_vars['new_periods'] : $query_vars['new_times'];
-        $query = http_build_query($vars, '', '&');
-
-        $html .= '<a href="' . htmlspecialchars(multisite("edit_entry.php?$query")) . '"' .
-                 ' aria-label="' . htmlspecialchars(get_vocab('create_new_booking')) . "\">";
+        $start_date = sprintf('%04d-%02d-%02d', $vars['year'], $vars['month'], $vars['day']);
+        $start_time = isset($vars['period'])
+          ? period_time_string_nominal($vars['period'])
+          : sprintf('%02d:%02d', $vars['hour'], $vars['minute']);
+        $duration_minutes = 60;
+        if (isset($GLOBALS['resolution']) && (int) $GLOBALS['resolution'] > 0)
+        {
+          $duration_minutes = max(30, (int) round(((int) $GLOBALS['resolution']) / 60));
+        }
+        $start_dt = new \DateTime($start_date . ' ' . $start_time);
+        $end_dt = clone $start_dt;
+        $end_dt->modify('+' . $duration_minutes . ' minutes');
+        $create_vars = [
+          'prefill' => 1,
+          'from_calendar' => 1,
+          'ruang_id' => $vars['room'],
+          'area' => $vars['area'] ?? '',
+          'tanggal_mulai' => $start_dt->format('Y-m-d'),
+          'jam_mulai' => $start_dt->format('H:i'),
+          'tanggal_selesai' => $end_dt->format('Y-m-d'),
+          'jam_selesai' => $end_dt->format('H:i'),
+        ];
+        $create_url = site_url('suratpeminjaman/create') . '?' . http_build_query($create_vars, '', '&');
+        $html .= '<a href="' . htmlspecialchars($create_url) . '" target="_top"' .
+                 ' class="mrbs-slot-link"' .
+                 ' data-ruang-id="' . htmlspecialchars((string) $vars['room']) . '"' .
+                 ' data-area="' . htmlspecialchars((string) ($vars['area'] ?? '')) . '"' .
+                 ' data-tanggal-mulai="' . htmlspecialchars($start_dt->format('Y-m-d')) . '"' .
+                 ' data-jam-mulai="' . htmlspecialchars($start_dt->format('H:i')) . '"' .
+                 ' data-tanggal-selesai="' . htmlspecialchars($end_dt->format('Y-m-d')) . '"' .
+                 ' data-jam-selesai="' . htmlspecialchars($end_dt->format('H:i')) . '"' .
+                 ' aria-label="' . htmlspecialchars(get_vocab('create_new_booking')) . '">';
         if ($show_plus_link)
         {
-          $html .= "<img src=\"images/new.gif\" alt=\"New\" width=\"10\" height=\"10\">";
+          $html .= '<img src="images/new.gif" alt="New" width="10" height="10">';
         }
-        $html .= "</a>";
+        $html .= '</a>';
       }
     }
     else                 // if it is booked then show the booking
@@ -1713,15 +1741,39 @@ function month_room_table_innerhtml(string $view, int $view_all, int $year, int 
 
         $query = http_build_query($vars, '', '&');
 
-        $html .= '<a class="new_booking" href="' . htmlspecialchars(multisite("edit_entry.php?$query")) . '"' .
+        $vars = ($enable_periods) ? $query_vars['new_periods'] : $query_vars['new_times'];
+        $start_date = sprintf('%04d-%02d-%02d', $vars['year'], $vars['month'], $vars['day']);
+        $start_time = isset($vars['period'])
+          ? period_time_string_nominal($vars['period'])
+          : sprintf('%02d:%02d', $vars['hour'], $vars['minute']);
+        $duration_minutes = 60;
+        if (isset($GLOBALS['resolution']) && (int) $GLOBALS['resolution'] > 0)
+        {
+          $duration_minutes = max(30, (int) round(((int) $GLOBALS['resolution']) / 60));
+        }
+        $start_dt = new \DateTime($start_date . ' ' . $start_time);
+        $end_dt = clone $start_dt;
+        $end_dt->modify('+' . $duration_minutes . ' minutes');
+        $create_vars = [
+          'prefill' => 1,
+          'from_calendar' => 1,
+          'ruang_id' => $vars['room'],
+          'area' => $vars['area'] ?? '',
+          'tanggal_mulai' => $start_dt->format('Y-m-d'),
+          'jam_mulai' => $start_dt->format('H:i'),
+          'tanggal_selesai' => $end_dt->format('Y-m-d'),
+          'jam_selesai' => $end_dt->format('H:i'),
+        ];
+        $create_url = site_url('suratpeminjaman/create') . '?' . http_build_query($create_vars, '', '&');
+        $html .= '<a class="new_booking" href="' . htmlspecialchars($create_url) . '" target="_top"' .
                  ' aria-label="' . htmlspecialchars(get_vocab('create_new_booking')) . "\">\n";
         if ($show_plus_link)
         {
           $html .= "<img src=\"images/new.gif\" alt=\"New\" width=\"10\" height=\"10\">\n";
         }
         $html .= "</a>\n";
-      }
 
+      }
       // then any bookings for the day
       $html .= "<div class=\"booking_list\">\n";
       // Show the start/stop times, 1 or 2 per line, linked to view_entry.
@@ -1777,8 +1829,9 @@ function month_room_table_innerhtml(string $view, int $view_all, int $year, int 
             $html .= "error: unknown parameter";
           }
         }
+        $tooltip_text = !empty($entry['description']) ? $entry['description'] : $full_text;
         $html .= '<a href="' . htmlspecialchars($booking_link) . '"' .
-                 ' title="' . htmlspecialchars($full_text) . '">';
+                 ' title="' . htmlspecialchars($tooltip_text) . '">';
         $html .= htmlspecialchars($display_text) . '</a>';
         $html .= "</div>\n";
       }

@@ -508,5 +508,228 @@ echo get_calendar_nav($view, $view_all, $year, $month, $day, $area, $room, true)
 
 echo get_color_key();
 echo "</div>\n";
+?>
+<style>
+  td.new.mrbs-slot-selected,
+  td.new.mrbs-slot-selected > a.mrbs-slot-link {
+    background-color: #cfe2ff !important;
+    outline: 2px solid #0d6efd;
+    outline-offset: -2px;
+  }
+  #mrbs-block-toolbar {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9999;
+    background: #1a3566;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+  }
+  #mrbs-block-toolbar button {
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+  }
+  #mrbs-block-submit {
+    background: #28a745;
+    color: #fff;
+  }
+  #mrbs-block-clear {
+    background: #dc3545;
+    color: #fff;
+  }
+</style>
+<div id="mrbs-block-toolbar">
+  <span id="mrbs-block-summary">0 slot dipilih</span>
+  <button type="button" id="mrbs-block-submit">Ajukan Peminjaman</button>
+  <button type="button" id="mrbs-block-clear">Batal</button>
+</div>
+<script>
+(function() {
+  var table = document.querySelector('table.dwm_main');
+  if (!table) return;
 
+  var isDragging = false;
+  var didDrag = false;
+  var startCell = null;
+  var dragPreviewCells = [];
+  var selectedKeys = {};
+  var toolbar = document.getElementById('mrbs-block-toolbar');
+  var summaryEl = document.getElementById('mrbs-block-summary');
+  var submitBtn = document.getElementById('mrbs-block-submit');
+  var clearBtn = document.getElementById('mrbs-block-clear');
+
+  function getSlotData(td) {
+    var a = td ? td.querySelector('a.mrbs-slot-link') : null;
+    if (!a) return null;
+    return {
+      td: td,
+      ruang_id: a.getAttribute('data-ruang-id'),
+      area: a.getAttribute('data-area') || '',
+      tanggal_mulai: a.getAttribute('data-tanggal-mulai'),
+      jam_mulai: a.getAttribute('data-jam-mulai'),
+      tanggal_selesai: a.getAttribute('data-tanggal-selesai'),
+      jam_selesai: a.getAttribute('data-jam-selesai'),
+      key: a.getAttribute('data-ruang-id') + '|' + a.getAttribute('data-tanggal-mulai') + '|' + a.getAttribute('data-jam-mulai')
+    };
+  }
+
+  function getCellCoords(td) {
+    return {
+      row: td.parentElement ? td.parentElement.rowIndex : -1,
+      col: td.cellIndex
+    };
+  }
+
+  function getDragRangeCells(cellA, cellB) {
+    var dA = getSlotData(cellA);
+    var dB = getSlotData(cellB);
+    if (!dA || !dB) return [];
+    if (dA.ruang_id !== dB.ruang_id || dA.tanggal_mulai !== dB.tanggal_mulai) {
+      return [cellA];
+    }
+    var minTime = dA.jam_mulai <= dB.jam_mulai ? dA.jam_mulai : dB.jam_mulai;
+    var maxTime = dA.jam_mulai >= dB.jam_mulai ? dA.jam_mulai : dB.jam_mulai;
+    var allLinks = table.querySelectorAll('td.new a.mrbs-slot-link[data-ruang-id="' + dA.ruang_id + '"][data-tanggal-mulai="' + dA.tanggal_mulai + '"]');
+    var result = [];
+    allLinks.forEach(function(link) {
+      var jm = link.getAttribute('data-jam-mulai');
+      if (jm >= minTime && jm <= maxTime && link.parentElement) {
+        result.push(link.parentElement);
+      }
+    });
+    return result;
+  }
+
+  function refreshHighlights() {
+    table.querySelectorAll('td.new.mrbs-slot-selected').forEach(function(td) {
+      td.classList.remove('mrbs-slot-selected');
+    });
+    var count = 0;
+    Object.keys(selectedKeys).forEach(function(k) {
+      var item = selectedKeys[k];
+      if (item && item.td) {
+        item.td.classList.add('mrbs-slot-selected');
+        count++;
+      }
+    });
+    dragPreviewCells.forEach(function(td) {
+      if (!td.classList.contains('mrbs-slot-selected')) {
+        td.classList.add('mrbs-slot-selected');
+        count++;
+      }
+    });
+
+    if (count > 0) {
+      var blocks = buildMergedBlocks();
+      if (blocks.length === 1) {
+        var b = blocks[0];
+        summaryEl.textContent = 'Blok: ' + b.tanggal_mulai + ' (' + b.jam_mulai + ' - ' + b.jam_selesai + ')';
+      } else {
+        summaryEl.textContent = blocks.length + ' blok waktu dipilih (' + count + ' slot)';
+      }
+      toolbar.style.display = 'flex';
+    } else {
+      toolbar.style.display = 'none';
+    }
+  }
+
+  function buildMergedBlocks() {
+    var items = Object.keys(selectedKeys).map(function(k) { return selectedKeys[k]; });
+    items.sort(function(a, b) {
+      if (a.ruang_id !== b.ruang_id) return Number(a.ruang_id) - Number(b.ruang_id);
+      if (a.tanggal_mulai !== b.tanggal_mulai) return a.tanggal_mulai.localeCompare(b.tanggal_mulai);
+      return a.jam_mulai.localeCompare(b.jam_mulai);
+    });
+    var merged = [];
+    items.forEach(function(item) {
+      var last = merged.length > 0 ? merged[merged.length - 1] : null;
+      if (last && last.ruang_id === item.ruang_id && last.tanggal_mulai === item.tanggal_mulai && last.jam_selesai === item.jam_mulai) {
+        last.jam_selesai = item.jam_selesai;
+        last.tanggal_selesai = item.tanggal_selesai;
+      } else {
+        merged.push({
+          ruang_id: item.ruang_id,
+          area: item.area,
+          tanggal_mulai: item.tanggal_mulai,
+          jam_mulai: item.jam_mulai,
+          tanggal_selesai: item.tanggal_selesai,
+          jam_selesai: item.jam_selesai
+        });
+      }
+    });
+    return merged;
+  }
+
+  table.addEventListener('click', function(e) {
+    var a = e.target.closest('a.mrbs-slot-link');
+    if (!a) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      var td = a.parentElement;
+      var d = getSlotData(td);
+      if (d) {
+        if (selectedKeys[d.key]) {
+          delete selectedKeys[d.key];
+        } else {
+          selectedKeys[d.key] = d;
+        }
+        refreshHighlights();
+      }
+      return;
+    }
+    if (Object.keys(selectedKeys).length > 0) {
+      e.preventDefault();
+    }
+  });
+
+  clearBtn.addEventListener('click', function() {
+    selectedKeys = {};
+    dragPreviewCells = [];
+    didDrag = false;
+    refreshHighlights();
+  });
+
+  submitBtn.addEventListener('click', function() {
+    var blocks = buildMergedBlocks();
+    if (blocks.length === 0) return;
+    var baseUrl = <?= json_encode(site_url('suratpeminjaman/create')) ?>;
+    var url;
+    if (blocks.length === 1) {
+      var b = blocks[0];
+      var params = new URLSearchParams({
+        prefill: '1',
+        from_calendar: '1',
+        ruang_id: b.ruang_id,
+        area: b.area,
+        tanggal_mulai: b.tanggal_mulai,
+        jam_mulai: b.jam_mulai,
+        tanggal_selesai: b.tanggal_selesai,
+        jam_selesai: b.jam_selesai
+      });
+      url = baseUrl + '?' + params.toString();
+    } else {
+      var params = new URLSearchParams({
+        prefill: '1',
+        from_calendar: '1',
+        blocks: JSON.stringify(blocks)
+      });
+      url = baseUrl + '?' + params.toString();
+    }
+    window.top.location.href = url;
+  });
+})();
+</script>
+<?php
 print_footer();

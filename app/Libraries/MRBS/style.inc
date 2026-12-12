@@ -4,8 +4,25 @@ namespace MRBS;
 
 function link($href, $add_version=false, $media=null)
 {
-  if(str_contains($href, 'mrbs_assets')) { 
-    $href = base_url() . $href;
+  $assetMap = [
+    'mrbs_assets/jquery/ui/css/jquery-ui.structure.css'     => '/plugins/jquery-ui/jquery-ui.structure.css',
+    'mrbs_assets/jquery/ui/css/jquery-ui.structure.min.css' => '/plugins/jquery-ui/jquery-ui.structure.min.css',
+    'mrbs_assets/jquery/ui/css/cupertino/jquery-ui.theme.css'     => '/plugins/jquery-ui/jquery-ui.theme.css',
+    'mrbs_assets/jquery/ui/css/cupertino/jquery-ui.theme.min.css' => '/plugins/jquery-ui/jquery-ui.theme.min.css',
+    'mrbs_assets/jquery/datatables/datatables.css'          => '/plugins/datatables-bs4/css/dataTables.bootstrap4.css',
+    'mrbs_assets/jquery/datatables/datatables.min.css'      => '/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css',
+    'mrbs_assets/js/flatpickr/css/flatpickr.min.css'        => 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css',
+    'mrbs_assets/jquery/select2/dist/css/select2.min.css'   => '/plugins/select2/css/select2.min.css',
+  ];
+
+  $cleanHref = strtok($href, '?');
+  if (isset($assetMap[$cleanHref])) {
+    $href = $assetMap[$cleanHref];
+    $add_version = false;
+  } elseif (str_contains($href, 'mrbs_assets')) {
+    return;
+  } elseif (str_starts_with($href, 'mrbs/')) {
+    $href = site_url('suratpeminjaman/' . $href);
   }
   echo '<link rel="stylesheet" type="text/css" href="';
   $value = ($add_version) ? add_version($href) : $href;

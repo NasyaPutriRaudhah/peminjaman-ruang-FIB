@@ -1072,10 +1072,74 @@ function mrbsCreateEntry(string $table, array $data)
 {
   global $standard_fields;
 
+  $table_short_name = get_table_short_name($table);
+
+  // Di e-office, `entry` adalah MySQL VIEW dari `surat_peminjaman` JOIN `surat_peminjaman_jadwal`,
+  // sehingga tidak dapat di-INSERT secara langsung. Simpan ke kedua tabel sumber.
+  if ($table_short_name === 'entry')
+  {
+    static $repeat_surat_map = [];
+
+    $repeat_id = isset($data['repeat_id']) ? (int) $data['repeat_id'] : null;
+    $surat_id  = ($repeat_id && isset($repeat_surat_map[$repeat_id])) ? $repeat_surat_map[$repeat_id] : null;
+
+    if ($surat_id === null)
+    {
+      $alphabet = getenv('NANOID_ALPHABET') ?: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      $surat_id = (new \Hidehalo\Nanoid\Client())->formattedId($alphabet, 16);
+
+      $user_id = (function_exists('session') && session('id')) ? (int) session('id') : 1;
+      $name    = isset($data['name']) && $data['name'] !== '' ? $data['name'] : 'Import Kalender';
+      $desc    = $data['description'] ?? $name;
+      $type    = !empty($data['type']) ? $data['type'] : 'I';
+      $now     = date('Y-m-d H:i:s');
+
+      $sqlSurat = "INSERT INTO surat_peminjaman
+        (id, no_surat, nama_surat, isi_surat, tipe, status, user_id, perihal, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+      db()->command($sqlSurat, [
+        $surat_id,
+        'IMPORT-ICAL-' . date('YmdHis'),
+        $name,
+        $desc,
+        $type,
+        2,
+        $user_id,
+        'Import Kalender - ' . $name,
+        $now,
+        $now,
+      ]);
+
+      if ($repeat_id)
+      {
+        $repeat_surat_map[$repeat_id] = $surat_id;
+      }
+    }
+
+    $start_ts = (int) $data['start_time'];
+    $end_ts   = (int) $data['end_time'];
+    $now      = date('Y-m-d H:i:s');
+
+    $sqlJadwal = "INSERT INTO surat_peminjaman_jadwal
+      (surat_peminjaman_id, ruang_id, tanggal_mulai_pinjam, tanggal_selesai_pinjam, jam_mulai_pinjam, jam_selesai_pinjam, repeat_id, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    db()->command($sqlJadwal, [
+      $surat_id,
+      (int) $data['room_id'],
+      date('Y-m-d H:i:s', $start_ts),
+      date('Y-m-d H:i:s', $end_ts),
+      date('H:i:s', $start_ts),
+      date('H:i:s', $end_ts),
+      $repeat_id,
+      $now,
+    ]);
+
+    return db()->insert_id('surat_peminjaman_jadwal', 'id');
+  }
+
   $sql_col = array();
   $sql_val = array();
 
-  $table_short_name = get_table_short_name($table);
   $fields = db()->field_info($table);
 
   $sql_params = array();
@@ -2160,66 +2224,16 @@ function mrbsAddArea($name, &$error)
   // Truncate the name field to the maximum length as a precaution.
   $name = utf8_substr($name, 0, maxlength('area.area_name'));
 
-  // Insert the area into the database.   We insert the area name that we have
-  // been given, together with the default values for the per-area settings.
-
-  // Build arrays of data to be inserted into the table
-  $sql_params = array();
-  $sql_col = array();
-  $sql_val = array();
-  // Get the information about the fields in the room table
-  $fields = db()->field_info(_table('area'));
-  // Loop through the fields and build up the arrays
-  foreach ($fields as $field) {
-    $key = $field['name'];
-    switch ($key) {
-      case 'area_name':
-      case 'sort_key':
-        $sql_col[] = $key;
-        $sql_val[] = "?";
-        $sql_params[] = $name;
-        break;
-      case 'periods':
-        $sql_col[] = $key;
-        $sql_val[] = "?";
-        $sql_params[] = json_encode($area_defaults[$key]);
-        break;
-      default:
-        if (array_key_exists($key, $area_defaults)) {
-          $sql_col[] = $key;
-          $sql_val[] = "?";
-          if (in_array($key, $boolean_fields['area'])) {
-            $sql_params[] = ($area_defaults[$key]) ? 1 : 0;
-          }
-          else {
-            $sql_params[] = $area_defaults[$key];
-          }
-        }
-        break;
-    }
+  // Di e-office, `area` adalah MySQL VIEW dari tabel `gedung`.
+  $existing = db()->query1("SELECT id FROM gedung WHERE nama_gedung=? LIMIT 1", array($name));
+  if ($existing > 0)
+  {
+    $error = "invalid_area_name";
+    return false;
   }
 
-  try {
-    $sql = "INSERT INTO " . _table('area') . " (" . implode(', ', $sql_col) . ")
-                 VALUES (" . implode(', ', $sql_val) . ")";
-    db()->command($sql, $sql_params);
-    $area_id = db()->insert_id(_table('area'), 'id');
-  }
-  catch (DBException $e) {
-    // Check whether the area name is unique and if not return an
-    // appropriate error
-    $sql = "SELECT COUNT(*)
-              FROM " . _table('area') . "
-             WHERE area_name=?
-             LIMIT 1";
-    if (db()->query1($sql, array($name)) > 0)
-    {
-      $error = "invalid_area_name";
-      return false;
-    }
-    // Otherwise re-throw the exception
-    throw $e;
-  }
+  db()->command("INSERT INTO gedung (nama_gedung, lokasi) VALUES (?, ?)", array($name, 'Fakultas Ilmu Budaya UGM'));
+  $area_id = db()->insert_id('gedung', 'id');
 
   return $area_id;
 }
@@ -2244,27 +2258,19 @@ function mrbsAddRoom($name, $area, &$error, $description='', $capacity='', $room
     $capacity = 0;
   }
 
-  try {
-    // Insert the room into the database
-    $sql = "INSERT INTO " . _table('room') . " (room_name, sort_key, area_id, description, capacity, room_admin_email)
-            VALUES (?, ?, ?, ?, ?, ?)";
-    db()->command($sql, array($name, $name, $area, $description, $capacity, $room_admin_email));
-    $room_id = db()->insert_id(_table('room'), 'id');
+  // Di e-office, `room` adalah MySQL VIEW dari tabel `ruang`.
+  $existing = db()->query1("SELECT id FROM ruang WHERE nama_ruang=? AND gedung_id=? LIMIT 1", array($name, $area));
+  if ($existing > 0)
+  {
+    $error = "invalid_room_name";
+    return false;
   }
-  catch (DBException $e) {
-    // Check whether the room name is unique within the area and
-    // if not return an appropriate error
-    $sql = "SELECT COUNT(*)
-            FROM " . _table('room') . "
-           WHERE room_name=? AND area_id=?
-           LIMIT 1";
-    if (db()->query1($sql, array($name, $area)) > 0) {
-      $error = "invalid_room_name";
-      return false;
-    }
-    // Otherwise re-throw the exception
-    throw $e;
-  }
+
+  db()->command(
+    "INSERT INTO ruang (gedung_id, nama_ruang, kapasitas, catatan, dapat_disewa, harga_sewa_bawaan) VALUES (?, ?, ?, ?, 1, 0)",
+    array((int)$area, $name, (int)$capacity, $description)
+  );
+  $room_id = db()->insert_id('ruang', 'id');
 
   return $room_id;
 }

@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         $this->call('Dosen');
         $this->call('Mahasiswa');
         $this->call('JenisUjian');
+        $this->call('DaftarRuangFib');
         // $this->call('Ujian');
     }
 }
