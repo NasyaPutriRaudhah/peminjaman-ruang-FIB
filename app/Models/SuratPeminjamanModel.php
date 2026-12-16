@@ -33,6 +33,7 @@ class SuratPeminjamanModel extends Model
         'tanggal_surat',
         'no_surat_jawaban',
         'perihal',
+        'fasilitas_tambahan',
     ];
 
     // Dates
@@ -59,3 +60,4 @@ class SuratPeminjamanModel extends Model
     protected $beforeDelete = [];
     protected $afterDelete = [];
 }
+

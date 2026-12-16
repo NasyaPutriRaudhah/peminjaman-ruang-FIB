@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 function convertDays($daysString) {
   // Array of day names corresponding to the string indexes
   $days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -225,6 +225,101 @@ function convertDays($daysString) {
           </table>
         </div>
       </div>
+      <?php
+        $fasilitasTambahan = [];
+        if (!empty($row->fasilitas_tambahan)) {
+          $decoded = json_decode((string) $row->fasilitas_tambahan, true);
+          if (is_array($decoded)) {
+            $fasilitasTambahan = $decoded;
+          }
+        }
+        $ftChecked = function(string $group, string $item) use ($fasilitasTambahan): string {
+          return in_array($item, $fasilitasTambahan[$group] ?? [], true) ? 'checked' : '';
+        };
+        $ftQty = function(string $item) use ($fasilitasTambahan): string {
+          return esc($fasilitasTambahan['qty'][$item] ?? '');
+        };
+      ?>
+      <div class="form-group">
+        <label>Fasilitas Tambahan (Opsional)</label>
+        <input type="hidden" name="fasilitas_tambahan" id="fasilitas_tambahan" value="<?= esc(json_encode($fasilitasTambahan, JSON_UNESCAPED_UNICODE)) ?>">
+        <div class="border rounded p-3">
+          <div class="mb-2"><strong>A. Ruang/Area</strong></div>
+          <div class="form-check">
+            <input class="form-check-input ft-check" type="checkbox" data-group="ruang_area" value="Plaza Margono Lt. 1" id="ft_ruang_plaza_margono" <?= $ftChecked('ruang_area', 'Plaza Margono Lt. 1') ?>>
+            <label class="form-check-label" for="ft_ruang_plaza_margono">Plaza Margono Lt. 1</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input ft-check" type="checkbox" data-group="ruang_area" value="Plaza Poerbatiaraka Lt. 1" id="ft_ruang_plaza_poerbatiaraka" <?= $ftChecked('ruang_area', 'Plaza Poerbatiaraka Lt. 1') ?>>
+            <label class="form-check-label" for="ft_ruang_plaza_poerbatiaraka">Plaza Poerbatiaraka Lt. 1</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input ft-check" type="checkbox" data-group="ruang_area" value="Bangku Hitam" id="ft_ruang_bangku_hitam" <?= $ftChecked('ruang_area', 'Bangku Hitam') ?>>
+            <label class="form-check-label" for="ft_ruang_bangku_hitam">Bangku Hitam</label>
+          </div>
+          <div class="form-check mb-2">
+            <input class="form-check-input ft-check" type="checkbox" data-group="ruang_area" value="Bangku Coklat" id="ft_ruang_bangku_coklat" <?= $ftChecked('ruang_area', 'Bangku Coklat') ?>>
+            <label class="form-check-label" for="ft_ruang_bangku_coklat">Bangku Coklat</label>
+          </div>
+
+          <div class="mb-2 mt-2"><strong>B. Perlengkapan</strong></div>
+          <?php
+            $perlengkapan = ['Meja', 'Kursi', 'Layar', 'Sound Portable', 'Standmic', 'Level'];
+            foreach ($perlengkapan as $idx => $item):
+              $id = 'ft_perlengkapan_' . $idx;
+              $isQty = in_array($item, ['Meja', 'Kursi', 'Standmic', 'Level'], true);
+          ?>
+          <div class="form-row align-items-center mb-1">
+            <div class="col-auto">
+              <div class="form-check">
+                <input class="form-check-input ft-check" type="checkbox" data-group="perlengkapan" value="<?= esc($item) ?>" id="<?= $id ?>" <?= $ftChecked('perlengkapan', $item) ?>>
+                <label class="form-check-label" for="<?= $id ?>"><?= esc($item) ?></label>
+              </div>
+            </div>
+            <?php if ($isQty): ?>
+            <div class="col-auto">
+              <input type="number" min="1" class="form-control form-control-sm ft-qty" data-item="<?= esc($item) ?>" placeholder="Jumlah (bh)" style="width:130px;" value="<?= $ftQty($item) ?>">
+            </div>
+            <?php endif; ?>
+          </div>
+          <?php endforeach; ?>
+
+          <div class="mb-2 mt-2"><strong>C. Peralatan</strong></div>
+          <?php
+            $peralatan = ['LCD', 'Kamera', 'Microphone', 'Mimbar', 'Kain Backdrop', 'Gamelan'];
+            foreach ($peralatan as $idx => $item):
+              $id = 'ft_peralatan_' . $idx;
+              $isQty = in_array($item, ['LCD', 'Microphone', 'Mimbar', 'Kain Backdrop'], true);
+          ?>
+          <div class="form-row align-items-center mb-1">
+            <div class="col-auto">
+              <div class="form-check">
+                <input class="form-check-input ft-check" type="checkbox" data-group="peralatan" value="<?= esc($item) ?>" id="<?= $id ?>" <?= $ftChecked('peralatan', $item) ?>>
+                <label class="form-check-label" for="<?= $id ?>"><?= esc($item) ?></label>
+              </div>
+            </div>
+            <?php if ($isQty): ?>
+            <div class="col-auto">
+              <input type="number" min="1" class="form-control form-control-sm ft-qty" data-item="<?= esc($item) ?>" placeholder="Jumlah (bh)" style="width:130px;" value="<?= $ftQty($item) ?>">
+            </div>
+            <?php endif; ?>
+          </div>
+          <?php endforeach; ?>
+
+          <div class="mb-2 mt-2"><strong>D. Tempat/Ruang</strong></div>
+          <?php
+            $tempat = ['Studio Musik', 'Multimedia', 'Halaman Margono'];
+            foreach ($tempat as $idx => $item):
+              $id = 'ft_tempat_' . $idx;
+          ?>
+          <div class="form-check">
+            <input class="form-check-input ft-check" type="checkbox" data-group="tempat" value="<?= esc($item) ?>" id="<?= $id ?>" <?= $ftChecked('tempat', $item) ?>>
+            <label class="form-check-label" for="<?= $id ?>"><?= esc($item) ?></label>
+          </div>
+          <?php endforeach; ?>
+          <small class="text-muted d-block mt-2">Centang item yang dibutuhkan. Isi jumlah bila tersedia.</small>
+        </div>
+      </div>
       <div class="form-group">
         <button type="reset" class="btn btn-warning" id="resetBtn">Reset</button>
         <button type="submit" class="btn btn-success" id="simpanDraftBtn" name="status" value="preview">
@@ -328,8 +423,28 @@ function convertDays($daysString) {
 
 <?= $this->section('js') ?>
 <script>
+  function collectFasilitasTambahan() {
+    const data = { ruang_area: [], perlengkapan: [], peralatan: [], tempat: [], qty: {} };
+    document.querySelectorAll('.ft-check').forEach(function(cb) {
+      if (cb.checked) {
+        const g = cb.getAttribute('data-group');
+        if (data[g]) data[g].push(cb.value);
+      }
+    });
+    document.querySelectorAll('.ft-qty').forEach(function(inp) {
+      const v = (inp.value || '').trim();
+      const item = inp.getAttribute('data-item');
+      if (v !== '' && item) data.qty[item] = v;
+    });
+    const hasAny = data.ruang_area.length || data.perlengkapan.length || data.peralatan.length || data.tempat.length || Object.keys(data.qty).length;
+    const el = document.getElementById('fasilitas_tambahan');
+    if (el) el.value = hasAny ? JSON.stringify(data) : '';
+  }
+
   $(function() {
     let lastSubmitBtn = null;
+    $(document).on('change input', '.ft-check, .ft-qty', collectFasilitasTambahan);
+    collectFasilitasTambahan();
     $('#simpanDraftBtn, #ajukanBtn').on('click', function() {
       lastSubmitBtn = this.id;
       if (this.id === 'simpanDraftBtn') {
@@ -338,12 +453,13 @@ function convertDays($daysString) {
         $('#spinnerAjukan').removeClass('d-none');
       }
     });
-    $('form').on('submit', function() {
+    $('form').not('#reservationForm').not('#batchDateTimeForm').on('submit', function() {
+      collectFasilitasTambahan();
       setTimeout(function() {
         $('#simpanDraftBtn, #ajukanBtn, #resetBtn').prop('disabled', true);
       }, 100);
     });
-    $('form').on('reset', function() {
+    $('form').not('#reservationForm').not('#batchDateTimeForm').on('reset', function() {
       $('#spinnerDraft, #spinnerAjukan').addClass('d-none');
       $('#simpanDraftBtn, #ajukanBtn, #resetBtn').prop('disabled', false);
     });
@@ -419,11 +535,11 @@ function convertDays($daysString) {
           let info = '';
           if (resp && resp.bentrok && resp.bentrok.length > 0) {
             hasBentrok = true;
-            info = '<span style="color:red"><strong>⚠️ Bentrok pada ruang: ' + resp.bentrok.join(', ') + '</strong></span>';
+            info = '<span style="color:red"><strong>Ã¢Å¡Â Ã¯Â¸Â Bentrok pada ruang: ' + resp.bentrok.join(', ') + '</strong></span>';
             $('#saveBatchDateTime').prop('disabled', true);
           } else {
             hasBentrok = false;
-            info = '<span style="color:green"><strong>✓ Tidak ada bentrok</strong></span>';
+            info = '<span style="color:green"><strong>Ã¢Å“â€œ Tidak ada bentrok</strong></span>';
             $('#saveBatchDateTime').prop('disabled', false);
           }
           $('#batchBentrokInfo').html(info);
@@ -791,3 +907,6 @@ document.getElementById('surat_pengajuan').addEventListener('change', function (
 </script>
 
 <?= $this->endSection() ?>
+
+
+

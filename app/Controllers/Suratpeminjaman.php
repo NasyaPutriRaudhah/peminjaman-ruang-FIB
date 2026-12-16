@@ -170,6 +170,7 @@ class Suratpeminjaman extends BaseController
                 surat_peminjaman.tanggal_surat,
                 surat_peminjaman.no_surat_jawaban,
                 surat_peminjaman.perihal,
+                surat_peminjaman.fasilitas_tambahan,
                 surat_peminjaman.created_at,
                 surat_peminjaman.updated_at,
                 p.departemen AS departemen_pengusul,
@@ -2709,3 +2710,4 @@ class Suratpeminjaman extends BaseController
         return redirect()->to(site_url('suratpeminjaman?tab=tabel'));
     }
 }
+

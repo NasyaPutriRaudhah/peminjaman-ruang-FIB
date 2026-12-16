@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 function convertDays($daysString) {
   $days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
   
@@ -24,6 +24,29 @@ function getVerifierIds($verifikator_ids) {
     }
     
     return [];
+}
+
+function formatFasilitasTambahan($json) {
+    $data = is_array($json) ? $json : json_decode((string) $json, true);
+    if (!is_array($data)) return [];
+    $labels = [
+        'ruang_area' => 'Ruang/Area',
+        'perlengkapan' => 'Perlengkapan',
+        'peralatan' => 'Peralatan',
+        'tempat' => 'Tempat/Ruang',
+    ];
+    $lines = [];
+    foreach ($labels as $key => $label) {
+        $items = $data[$key] ?? [];
+        if (!is_array($items) || empty($items)) continue;
+        $itemStrs = [];
+        foreach ($items as $it) {
+            $qty = $data['qty'][$it] ?? '';
+            $itemStrs[] = ($qty !== '' && $qty !== null) ? $it . ' (' . $qty . ' bh)' : $it;
+        }
+        $lines[] = $label . ': ' . implode(', ', $itemStrs);
+    }
+    return $lines;
 }
 ?>
 <?= $this->extend('layout/app') ?>
@@ -182,7 +205,7 @@ function getVerifierIds($verifikator_ids) {
                 <tr>
                     <th scope="col">#</th>
                     <th scope="col">No Pengajuan<br>Nama Kegiatan</th>
-                    <th scope="col">Ruang / Gedung<br>Jadwal</th>
+                    <th scope="col">Fasilitas yang Dipinjam<br>Jadwal</th>
                     <th scope="col">Biaya Total</th>
                     <th scope="col">Pengaju<br>Tanggal Pengajuan</th>
                     <th scope="col">Pemilik Kegiatan</th>
@@ -210,6 +233,15 @@ function getVerifierIds($verifikator_ids) {
                                 '<br><a href="' . site_url('suratpeminjaman/suratpengajuan/' . $row->id) . '" target="__blank">surat pengajuan</a>' ?>
                         </td> -->
                         <td>
+                            <?php $ftLines = formatFasilitasTambahan($row->fasilitas_tambahan ?? ''); ?>
+                            <?php if (!empty($ftLines)): ?>
+                                <div class="mb-1">
+                                    <small class="text-muted d-block"><strong>Fasilitas tambahan:</strong></small>
+                                    <?php foreach ($ftLines as $ftLine): ?>
+                                        <small class="d-block" style="padding-left:6px;">- <?= esc($ftLine) ?></small>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
                             <ul>
                             <?php $repeat_id = -1; ?>
                             <?php foreach ($row->jadwals as $i => $jadwal) : ?>
@@ -870,3 +902,4 @@ function getVerifierIds($verifikator_ids) {
     }
 </script>
 <?= $this->endSection() ?>
+
