@@ -23,7 +23,7 @@ class Gedung extends BaseController
     public function index()
     {
         $rows = $this->gedung
-            ->like('nama_gedung', '%' . $this->request->getGet('q') . '%', 'both')
+            ->like('nama_gedung', (string) $this->request->getGet('q'), 'both')
             ->paginate(10);
         $data = [
             'rows'  => $rows,
@@ -72,6 +72,11 @@ class Gedung extends BaseController
     {
         if (!session('logged_in'))
             return redirect()->to(base_url('auth'));
+        $jumlahRuang = (new \App\Models\RuangModel())->where('gedung_id', $id)->countAllResults();
+        if ($jumlahRuang > 0) {
+            session()->setFlashdata('danger', "Gedung tidak bisa dihapus karena masih memiliki $jumlahRuang ruang. Pindahkan atau hapus ruangnya terlebih dahulu.");
+            return $this->response->redirect(site_url('gedung'));
+        }
         $this->gedung->where('id', $id)->delete();
         session()->setFlashdata('success', 'Data berhasil terhapus');
         return $this->response->redirect(site_url('gedung'));

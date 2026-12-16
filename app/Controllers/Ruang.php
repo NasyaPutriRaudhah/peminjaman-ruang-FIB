@@ -10,17 +10,35 @@ class Ruang extends BaseController
 
     function __construct()
     {
+        helper('fungsi');
+        // jadwal() dipakai form peminjaman oleh semua pengguna; selebihnya khusus pengelola.
+        $method = service('router')->methodName();
+        if ($method !== 'jadwal') {
+            blockRoles(['mahasiswa', 'hima']);
+        }
         $this->ruang = new RuangModel();
     }
 
     public function index()
     {
-        $rows = $this->ruang
-            ->like('nama_ruang', '%' . $this->request->getGet('q') . '%', 'both')
-            ->paginate(10);
+        $q        = (string) $this->request->getGet('q');
+        $gedungId = (int) $this->request->getGet('gedung_id');
+
+        $model = $this->ruang->like('nama_ruang', $q, 'both');
+        if ($gedungId > 0) {
+            $model = $model->where('gedung_id', $gedungId);
+        }
+        $rows = $model->orderBy('nama_ruang', 'ASC')->paginate(10);
+
+        $gedungs = [];
+        foreach ((new \App\Models\GedungModel())->orderBy('nama_gedung', 'ASC')->findAll() as $g) {
+            $gedungs[$g->id] = $g->nama_gedung;
+        }
+
         $data = [
-            'rows'  => $rows,
-            'pager' => $this->ruang->pager,
+            'rows'    => $rows,
+            'pager'   => $this->ruang->pager,
+            'gedungs' => $gedungs,
         ];
         return view('ruang/index', $data);
     }
@@ -74,7 +92,10 @@ class Ruang extends BaseController
 
     public function show($id)
     {
-        $row  = $this->ruang->where('id', $id)->first();
+        $row = $this->ruang->where('id', $id)->first();
+        if (!$row) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Ruang tidak ditemukan');
+        }
         $data = [
             'row' => $row,
         ];
@@ -83,11 +104,39 @@ class Ruang extends BaseController
 
     public function jadwal($id)
     {
-        $row  = $this->ruang->where('id', $id)->first();
+        $row = $this->ruang->where('id', $id)->first();
+        if (!$row) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Ruang tidak ditemukan');
+        }
+
+        $checkIn  = $this->request->getGet('checkInDate');
+        $checkOut = $this->request->getGet('checkOutDate');
+        $mulai    = $checkIn ? strtotime((string) $checkIn) : false;
+        $selesai  = $checkOut ? strtotime((string) $checkOut) : false;
+
+        // Sama seperti view `entry`: hanya surat yang sudah diajukan (status >= 1).
+        $builder = \Config\Database::connect()
+            ->table('surat_peminjaman_jadwal spj')
+            ->select('spj.tanggal_mulai_pinjam, spj.tanggal_selesai_pinjam, spj.jam_mulai_pinjam, spj.jam_selesai_pinjam, sp.nama_surat, sp.status')
+            ->join('surat_peminjaman sp', 'sp.id = spj.surat_peminjaman_id')
+            ->where('spj.ruang_id', (int) $id)
+            ->where('sp.status >=', 1)
+            ->where('spj.tanggal_selesai_pinjam >=', $mulai ? date('Y-m-d', $mulai) : date('Y-m-d'));
+        if ($selesai) {
+            $builder->where('spj.tanggal_mulai_pinjam <=', date('Y-m-d', $selesai));
+        }
+        $jadwals = $builder
+            ->orderBy('spj.tanggal_mulai_pinjam', 'ASC')
+            ->orderBy('spj.jam_mulai_pinjam', 'ASC')
+            ->limit(100)
+            ->get()
+            ->getResult();
+
         $data = [
             'row'            => $row,
-            'check_in_date'  => $this->request->getGet('checkInDate'),
-            'check_out_date' => $this->request->getGet('checkOutDate'),
+            'jadwals'        => $jadwals,
+            'check_in_date'  => $checkIn,
+            'check_out_date' => $checkOut,
         ];
         return view('ruang/jadwal', $data);
     }

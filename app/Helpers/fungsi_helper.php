@@ -258,3 +258,15 @@ function peminjaman_is_kendaraan_dinas($gedung)
 {
     return \App\Libraries\PeminjamanGedung::isKendaraanDinas($gedung);
 }
+
+
+/**
+ * Tolak akses (404) jika jenis_user pada session termasuk dalam $roles.
+ * Dipakai di constructor controller, contoh: blockRoles(['mahasiswa', 'hima']);
+ */
+function blockRoles(array $roles)
+{
+    if (in_array(session('jenis_user'), $roles, true)) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Anda tidak memiliki akses ke halaman ini');
+    }
+}

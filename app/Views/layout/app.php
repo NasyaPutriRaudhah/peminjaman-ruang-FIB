@@ -174,6 +174,18 @@
               icon: 'calendar-check',
               label: 'Peminjaman Ruang' . $notif_peminjaman,
             ) ?>
+            <?php if (in_array(session('jenis_user'), ['admin', 'verifikator'])): ?>
+              <?= menu(
+                routeName: 'gedung',
+                icon: 'building',
+                label: 'Gedung',
+              ) ?>
+              <?= menu(
+                routeName: 'ruang',
+                icon: 'door-open',
+                label: 'Ruang',
+              ) ?>
+            <?php endif; ?>
 
             <?php if (!in_array(session('jenis_user'), ['mahasiswa', 'hima'])): ?>
               <?= menu(
