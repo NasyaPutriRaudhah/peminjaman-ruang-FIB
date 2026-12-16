@@ -800,7 +800,7 @@ function convertDays($daysString) {
       let checkInDate = $("#checkInDate").val();
       let checkOutDate = $("#checkOutDate").val();
       $.ajax({
-        url: "<?= getenv('app.baseURL') ?>ruang/jadwal/" + idRuang,
+        url: "<?= site_url('ruang/jadwal') ?>/" + idRuang,
         method: "GET",
         data: {
           checkInDate: checkInDate,
@@ -907,6 +907,3 @@ document.getElementById('surat_pengajuan').addEventListener('change', function (
 </script>
 
 <?= $this->endSection() ?>
-
-
-
