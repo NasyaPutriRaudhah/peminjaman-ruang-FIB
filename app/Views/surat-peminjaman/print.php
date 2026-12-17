@@ -96,7 +96,7 @@ $objekPinjam = $isKendaraanDinas ? 'kendaraan dinas' : 'ruang';
             <thead>
                 <tr>
                     <th style="text-align: center; padding: 0;">No</th>
-                    <th style="text-align: center; padding: 0;"><?= $isKendaraanDinas ? 'Kendaraan Dinas' : 'Ruang'; ?></th>
+                    <th style="text-align: center; padding: 0;"><?= $isKendaraanDinas ? 'Kendaraan Dinas' : 'Fasilitas'; ?></th>
                     <th style="text-align: center; padding: 0;">Waktu Mulai</th>
                     <th style="text-align: center; padding: 0;">Waktu Selesai</th>
                 </tr>
@@ -108,6 +108,30 @@ $objekPinjam = $isKendaraanDinas ? 'kendaraan dinas' : 'ruang';
                         <td style="text-align: center; padding: 0 0 0 0;"><?= $jadwal->nama_ruang ?></td>
                         <td style="text-align: center; padding: 0 0 0 0;"><?= format_date($jadwal->tanggal_mulai_pinjam) ?></td>
                         <td style="text-align: center; padding: 0 0 0 0;"><?= format_date($jadwal->tanggal_selesai_pinjam) ?></td>
+                    </tr>
+                <?php endforeach ?>
+                <?php
+                // Fasilitas tambahan dari form ikut ditulis sebagai baris di tabel yang sama.
+                $tambahan = json_decode((string) ($row->fasilitas_tambahan ?? ''), true) ?: [];
+                $daftarTambahan = [];
+                foreach (['ruang_area', 'perlengkapan', 'peralatan', 'tempat'] as $grup) {
+                    foreach ((array) ($tambahan[$grup] ?? []) as $item) {
+                        $jumlah = $tambahan['qty'][$item] ?? '';
+                        $daftarTambahan[] = $jumlah !== '' ? "$item ($jumlah bh)" : $item;
+                    }
+                }
+                $nomor = count($jadwals);
+                ?>
+                <?php foreach ($daftarTambahan as $item) : ?>
+                    <tr>
+                        <td style="text-align: center; padding: 0;"><?= ++$nomor ?></td>
+                        <td style="text-align: center; padding: 0;"><?= esc($item) ?></td>
+                        <?php if (count($jadwals) === 1) : ?>
+                            <td style="text-align: center; padding: 0;"><?= format_date($jadwals[0]->tanggal_mulai_pinjam) ?></td>
+                            <td style="text-align: center; padding: 0;"><?= format_date($jadwals[0]->tanggal_selesai_pinjam) ?></td>
+                        <?php else : ?>
+                            <td colspan="2" style="text-align: center; padding: 0;">Mengikuti jadwal di atas</td>
+                        <?php endif ?>
                     </tr>
                 <?php endforeach ?>
             </tbody>

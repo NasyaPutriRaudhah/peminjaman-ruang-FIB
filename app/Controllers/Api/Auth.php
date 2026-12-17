@@ -82,8 +82,8 @@ class Auth extends ResourceController
         $data = $this->request->getJson();
         $db = \Config\Database::connect();
         if(!empty($data->user_id) && $data->user_id > 0){
-            if (count($db->query("SELECT * FROM notification_token WHERE user_id='" . $data->user_id . "' AND fcmtoken = '" . $data->fcmtoken . "'")->getResult()) == 0) {
-                if (!$db->query("REPLACE INTO notification_token (user_id, fcmtoken) VALUES('" . $data->user_id . "', '" . $data->fcmtoken . "')")) {
+            if (count($db->query('SELECT * FROM notification_token WHERE user_id = ? AND fcmtoken = ?', [$data->user_id, $data->fcmtoken])->getResult()) == 0) {
+                if (!$db->query('REPLACE INTO notification_token (user_id, fcmtoken) VALUES(?, ?)', [$data->user_id, $data->fcmtoken])) {
                     return $this->fail($this->model->errors());
                 }
             }

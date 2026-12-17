@@ -63,8 +63,10 @@ class BaseController extends Controller
             "\App\Controllers\Chatbot",
             "\App\Controllers\Simasterapi",
         ])) {
-            if ($router->controllerName() != "\App\Controllers\Auth" && empty(session('logged_in'))) {
-                $response->redirect(site_url('auth'));
+            if ($router->controllerName() != "\App\Controllers\Auth" && empty(session('logged_in')) && !is_cli()) {
+                // Hentikan di sini supaya method controller tidak ikut dijalankan.
+                $response->redirect(site_url('auth'))->send();
+                exit;
             } elseif ($router->controllerName() == "\App\Controllers\Auth" && session('logged_in')) {
                 $response->redirect(site_url('home'));
             }

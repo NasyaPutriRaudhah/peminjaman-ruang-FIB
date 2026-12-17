@@ -416,12 +416,9 @@ function formatFasilitasTambahan($json) {
                                     <a class="btn btn-danger <?= $akses['delete'] ?>" <?= $isVerifikator ? '' : 'hidden'?> title="delete" href="<?= site_url("suratpeminjaman/delete/" . $row->id); ?>" onclick="return confirm('Apakah anda yakin ingin menghapus surat-peminjaman ini?');" style="min-width:32px;">
                                         <i class="fa-solid fa-times"></i>
                                     </a>
-                                    <a class="btn btn-info btn-sm <?= $akses['download'] ?>" title="Download PDF" 
+                                    <a class="btn btn-info btn-sm <?= $akses['download'] ?>" title="Download Surat Balasan" 
                                     href="<?= site_url("suratpeminjaman/download/" . $row->id); ?>">
                                         <i class="fa-solid fa-download"></i>
-                                    </a>
-                                    <a class="btn btn-primary btn-sm <?= $akses['upload_pj']; ?>" title="Unggah Laporan Pertanggungjawaban" href="<?= base_url("/surattugas/upload/" . $row->id); ?>">
-                                        <i class="fa-solid fa-upload"></i>
                                     </a>
                                     <!-- <a class="btn btn-success" title="Surat Jawaban"
                                         href="<?= site_url("suratpeminjaman/topdf/" . $row->id); ?>">
@@ -440,11 +437,6 @@ function formatFasilitasTambahan($json) {
                             <!-- <div class="row">
 
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <a class="btn btn-primary btn-sm <?= $akses['upload_pj']; ?>"
-                                        title="Unggah Laporan Pertanggungjawaban"
-                                        href="<?= base_url("/surattugas/upload/" . $row->id); ?>">
-                                        <i class="fa-solid fa-upload"></i>
-                                    </a>
                                     <?php if (!in_array($jenis_user, ['dekan', 'wadek'])) : ?>
                                         <a class="btn btn-warning btn-sm button-komentar <?= $akses['comment']; ?>"
                                             title="Lihat Komentar" href="#modal-komentar" data-toggle="modal"
@@ -902,4 +894,3 @@ function formatFasilitasTambahan($json) {
     }
 </script>
 <?= $this->endSection() ?>
-

@@ -486,6 +486,11 @@ class Suratpeminjaman extends BaseController
         $id              = $this->generateSuratId();
         $data['id']      = $id;
         $data['user_id'] = session('id');
+        // Kolom verifikasi dan status akhir tidak boleh ditentukan pengaju.
+        unset($data['verifikasi_verifikator'], $data['verifikasi_departemen']);
+        if (isset($data['status']) && $data['status'] !== 'preview') {
+            $data['status'] = 1;
+        }
 
 
 
@@ -583,22 +588,7 @@ class Suratpeminjaman extends BaseController
                         'month_absolute' => $data['month_absolute'][$i] ?? '',
                         'month_relative' => $data['month_relative'][$i] ?? '',
                     ];
-                    $db->query("INSERT INTO mrbs_repeat(id,start_time,end_time,rep_type,end_date,rep_opt,room_id,`name`,`type`,rep_interval,month_absolute,month_relative)
-                    VALUES(
-                        '{$repeat['id']}',
-                        '{$repeat['start_time']}',
-                        '{$repeat['end_time']}',
-                        '{$repeat['rep_type']}',
-                        '{$repeat['end_date']}',
-                        '{$repeat['rep_opt']}',
-                        '{$repeat['room_id']}',
-                        '{$repeat['name']}',
-                        'I',
-                        '{$repeat['rep_interval']}',
-                        '{$repeat['month_absolute']}',
-                        '{$repeat['month_relative']}'
-                    )
-                ");
+                    $db->table('mrbs_repeat')->insert($repeat + ['type' => 'I']);
                 }
             }
 
@@ -624,11 +614,11 @@ class Suratpeminjaman extends BaseController
                 $departemenIdList = implode(',', $departemenIds);
                 $db->query("INSERT INTO notifications
             (id, user_id, notification_type, notification_message, status, created_at)
-            SELECT null, users.id, 'surat_peminjaman',  '{$id}', '0', now()
+            SELECT null, users.id, 'surat_peminjaman',  ?, '0', now()
             FROM users 
             JOIN verifikator_peminjaman ON users.id = verifikator_peminjaman.user_id
-            WHERE verifikator_peminjaman.departemen_id IN ({$departemenIdList})
-            AND verifikator_peminjaman.golongan < 2");
+            WHERE verifikator_peminjaman.departemen_id IN (?)
+            AND verifikator_peminjaman.golongan < 2", [$id, $departemenIdList]);
             }
         }
 
@@ -646,8 +636,11 @@ class Suratpeminjaman extends BaseController
         $row = $this->surat_peminjaman
             ->where('surat_peminjaman.id', $id)
             ->first();
-        if (!(in_array(session('jenis_user'), ['admin', 'verifikator', 'departemen', 'wadek', 'dekan']) || session('id') == $row->user->id) && $row->status > 1)
-            return view('errors/html/error_403');
+        $isStaf = in_array(session('jenis_user'), ['admin', 'verifikator', 'departemen', 'wadek', 'dekan'])
+            || in_array(session('id'), array_column($this->verifikator_users, 'id'));
+        if (!$isStaf && !$this->bolehUbahSendiri($row)) {
+            return $this->tolakAkses();
+        }
         $jadwals = (new SuratPeminjamanJadwalModel())
             ->join('ruang', 'surat_peminjaman_jadwal.ruang_id = ruang.id')
             ->join('gedung', 'ruang.gedung_id = gedung.id')
@@ -670,6 +663,18 @@ class Suratpeminjaman extends BaseController
     public function update($id)
     {
         $data = $this->request->getPost();
+        unset($data['id'], $data['user_id']);
+
+        $surat = $this->surat_peminjaman->find($id);
+        $isStaf = in_array(session('jenis_user'), ['admin', 'verifikator', 'departemen', 'wadek', 'dekan'])
+            || in_array(session('id'), array_column($this->verifikator_users, 'id'));
+        if (!$isStaf) {
+            // Pengaju hanya boleh mengubah surat miliknya yang belum diverifikasi.
+            if (!$this->bolehUbahSendiri($surat) || ($data['status'] ?? '') == -1) {
+                return $this->tolakAkses();
+            }
+            unset($data['verifikasi_verifikator'], $data['verifikasi_departemen']);
+        }
         if (isset($data['status'])) {
             if ($data['status'] != 'preview' && $data['status'] != -1) {
                 if (in_array(session('id'), array_column($this->verifikator_users, 'id')) && $data['status'] == 2) {
@@ -754,23 +759,8 @@ class Suratpeminjaman extends BaseController
                         'month_absolute' => $data['month_absolute'][$i] ?? '',
                         'month_relative' => $data['month_relative'][$i] ?? '',
                     ];
-                    $db->query("DELETE FROM mrbs_repeat WHERE id IN (SELECT repeat_id FROM surat_peminjaman_jadwal WHERE surat_peminjaman_id = '$id')");
-                    $db->query("INSERT INTO mrbs_repeat(id,start_time,end_time,rep_type,end_date,rep_opt,room_id,`name`,`type`,rep_interval,month_absolute,month_relative)
-                        VALUES(
-                            '{$repeat['id']}',
-                            '{$repeat['start_time']}',
-                            '{$repeat['end_time']}',
-                            '{$repeat['rep_type']}',
-                            '{$repeat['end_date']}',
-                            '{$repeat['rep_opt']}',
-                            '{$repeat['room_id']}',
-                            '{$repeat['name']}',
-                            'I',
-                            '{$repeat['rep_interval']}',
-                            '{$repeat['month_absolute']}',
-                            '{$repeat['month_relative']}'
-                        )
-                    ");
+                    $db->query("DELETE FROM mrbs_repeat WHERE id IN (SELECT repeat_id FROM surat_peminjaman_jadwal WHERE surat_peminjaman_id = ?)", [$id]);
+                    $db->table('mrbs_repeat')->insert($repeat + ['type' => 'I']);
                 }
                 if (!empty($bookings)) {
                     $allBookings = array_merge($allBookings, $bookings);
@@ -800,7 +790,7 @@ class Suratpeminjaman extends BaseController
                 case -1:
                     // $this->surat_peminjaman->update($id, ['status' => $row->status + $data['status']]);
                     $this->surat_peminjaman->update($id, ['status' => -2]); // Status Ditolak
-                    $db->query("UPDATE notifications SET status = 1 WHERE notification_message = '{$id}'");
+                    $db->query("UPDATE notifications SET status = 1 WHERE notification_message = ?", [$id]);
                     $this->surat_peminjaman->update($id, ['verifikasi_verifikator' => session('pegawai_id')]);
                     $this->recordVerifikasiLog($id, 'tolak', null, $data['komentar'] ?? null);
 
@@ -832,7 +822,7 @@ class Suratpeminjaman extends BaseController
                     break;
                 case 2:
                     // Case 2 ini berarti surat sudah diverifikasi oleh verifikator
-                    $db->query("UPDATE notifications SET status = 1 WHERE notification_message = '{$id}'");
+                    $db->query("UPDATE notifications SET status = 1 WHERE notification_message = ?", [$id]);
                     $nomorSuratModel = new \App\Models\NomorSuratModel();
                     $nomorSurat = $nomorSuratModel->generateNomorSuratPeminjaman(session('pegawai_id'), session('nama_departemen'));
 
@@ -932,15 +922,15 @@ class Suratpeminjaman extends BaseController
 
                 // delete notification from previous verifikator
                 // change the status to 1
-                $db->query("UPDATE notifications SET status = 1 WHERE notification_message = '{$id}'");
+                $db->query("UPDATE notifications SET status = 1 WHERE notification_message = ?", [$id]);
 
                 // insert notification to new verifikator
                 foreach ($verifikator_ids as $verifikator_id) {
-                    $user = $db->query("SELECT user_id FROM pegawais WHERE id = '{$verifikator_id}'")->getRow();
+                    $user = $db->query("SELECT user_id FROM pegawais WHERE id = ?", [$verifikator_id])->getRow();
                     if ($user && $user->user_id) {
                         $db->query("INSERT INTO notifications
                             (id, user_id, notification_type, notification_message, status, created_at)
-                            VALUES (null, {$user->user_id}, 'surat_peminjaman', '{$id}', '0', now())");
+                            VALUES (null, ?, 'surat_peminjaman', ?, '0', now())", [$user->user_id, $id]);
                     }
                 }
 
@@ -1108,7 +1098,7 @@ class Suratpeminjaman extends BaseController
 
         $this->surat_peminjaman->update($id, $updateData);
         $this->recordVerifikasiLog($id, 'setujui_tanpa_nomor', null, $komentar);
-        $db->query("UPDATE notifications SET status = 1 WHERE notification_message = '{$id}'");
+        $db->query("UPDATE notifications SET status = 1 WHERE notification_message = ?", [$id]);
 
         // Ensure this quick-approval path never stores a generated validation PDF.
         (new ValidasiModel())->where('id', $id)->delete();
@@ -1151,10 +1141,15 @@ class Suratpeminjaman extends BaseController
     {
         if (!session('logged_in'))
             return redirect()->to(site_url('suratpeminjaman?tab=tabel'));
+        $isPengelola = session('jenis_user') === 'admin'
+            || in_array(session('id'), array_column($this->verifikator_users, 'id'));
+        if (!$isPengelola && !$this->bolehUbahSendiri($this->surat_peminjaman->find($id))) {
+            return $this->tolakAkses();
+        }
         $db = \Config\Database::connect();
         // Mark related notifications as read/removed
-        $db->query("UPDATE notifications SET status = 1 WHERE notification_message = '$id'");
-        $db->query("DELETE FROM mrbs_repeat WHERE id IN (SELECT repeat_id FROM surat_peminjaman_jadwal WHERE surat_peminjaman_id = '$id')");
+        $db->query("UPDATE notifications SET status = 1 WHERE notification_message = ?", [$id]);
+        $db->query("DELETE FROM mrbs_repeat WHERE id IN (SELECT repeat_id FROM surat_peminjaman_jadwal WHERE surat_peminjaman_id = ?)", [$id]);
         $this->jadwal->where('surat_peminjaman_id', $id)->delete();
         $this->surat_peminjaman->where('id', $id)->delete();
         $validasi = (new ValidasiModel())->where('id', $id)->first();
@@ -1166,6 +1161,17 @@ class Suratpeminjaman extends BaseController
             ? site_url('suratpeminjaman/dashboard')
             : site_url('suratpeminjaman?tab=tabel');
         return $this->response->redirect($redirectUrl);
+    }
+
+    private function bolehUbahSendiri($surat): bool
+    {
+        // status: -2 revisi, -1 ditolak, 0 draft, 1 diajukan, 2 ke atas sudah diverifikasi
+        return $surat && ($surat->user->id ?? null) == session('id') && (int) $surat->status <= 1;
+    }
+
+    private function tolakAkses()
+    {
+        return $this->response->setStatusCode(403)->setBody(view('errors/html/error_403'));
     }
 
     public function hapusDataKelas()
@@ -1954,8 +1960,8 @@ class Suratpeminjaman extends BaseController
                 FROM surat_peminjaman
                 LEFT JOIN surat_peminjaman_jadwal ON surat_peminjaman.id = surat_peminjaman_jadwal.surat_peminjaman_id
                 LEFT JOIN mrbs_repeat ON surat_peminjaman_jadwal.repeat_id = mrbs_repeat.id
-                WHERE surat_peminjaman.no_surat LIKE 'IMPORT-KELAS-{$tahun_semester}%'
-            ");
+                WHERE surat_peminjaman.no_surat LIKE ?
+            ", ['IMPORT-KELAS-' . $db->escapeLikeString($tahun_semester) . '%']);
 
             // Parse Excel
             try {
@@ -2011,8 +2017,8 @@ class Suratpeminjaman extends BaseController
             FROM surat_peminjaman
             LEFT JOIN surat_peminjaman_jadwal ON surat_peminjaman.id = surat_peminjaman_jadwal.surat_peminjaman_id
             LEFT JOIN mrbs_repeat ON surat_peminjaman_jadwal.repeat_id = mrbs_repeat.id
-            WHERE surat_peminjaman.no_surat LIKE 'IMPORT-KELAS-{$tahun_semester}%'
-        ");
+            WHERE surat_peminjaman.no_surat LIKE ?
+        ", ['IMPORT-KELAS-' . $db->escapeLikeString($tahun_semester) . '%']);
 
         // Get all class schedules for this semester
         $jadwal_kelas_list = (new \App\Models\ApiMengajarRawModel())
@@ -2710,4 +2716,3 @@ class Suratpeminjaman extends BaseController
         return redirect()->to(site_url('suratpeminjaman?tab=tabel'));
     }
 }
-
