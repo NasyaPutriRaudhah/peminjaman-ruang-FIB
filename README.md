@@ -1,114 +1,83 @@
-# E-Office (Peminjaman Ruang & Persuratan)
+# Sistem Peminjaman Ruang FIB (E-Office)
 
-Aplikasi internal berbasis web untuk pengelolaan persuratan dan peminjaman fasilitas/ruang. Dibangun dengan [CodeIgniter 4](https://codeigniter.com/).
+Aplikasi web untuk pengajuan, verifikasi, dan penjadwalan peminjaman ruang serta fasilitas. Dibangun dengan CodeIgniter 4. Status: persiapan uji coba.
 
 ## Fitur
 
-- **Peminjaman ruang/fasilitas** (`surat-peminjaman`)
-  - Pengajuan peminjaman ruang (pilih ruang, jadwal, jadwal berulang)
-  - Fasilitas tambahan (ruang/area, perlengkapan, peralatan, tempat/ruang) beserta jumlah
-  - Alur verifikasi berjenjang, tembusan, status (draft/diajukan/disetujui/ditolak/menunggu pembayaran)
-  - Cetak surat jawaban & nomor surat, notifikasi
-  - Dashboard verifikator & kalender/tabel peminjaman
-  - Integrasi jadwal (MRBS)
-- **Master data**: gedung, ruang (kapasitas, fasilitas, foto, kode)
-- **Persuratan**: surat tugas, surat keputusan, penomoran surat, bimbingan TA
-- **Manajemen**: pengguna/akses, validasi, statistik
-- **Lainnya**: autentikasi, chat, notifikasi, upload dokumen
+- Pengajuan peminjaman ruang, termasuk jadwal berulang dan fasilitas tambahan
+- Verifikasi berjenjang, revisi, penolakan, dan komentar
+- Surat jawaban dalam bentuk PDF
+- Kalender dan dashboard verifikator
+- Data gedung dan ruang, serta impor jadwal kelas dan ujian
+- Modul persuratan lain: surat tugas, surat keputusan, penomoran surat, bimbingan TA, chat
 
-## Tech Stack
+## Kebutuhan
 
-- PHP `^7.3 || ^8.0` (disarankan PHP 8.x)
-- CodeIgniter 4
-- MySQL/MariaDB
+- PHP 8.x dengan ekstensi `intl`, `mbstring`, `json`, `mysqlnd`, `curl`, `gd`, `xml`, `zip`
+- MySQL atau MariaDB
 - Composer
-- Library: Dompdf, PHPSpreadsheet, PHPMailer, Firebase, QRCode, dll. (lihat `composer.json`)
-
-## Prasyarat
-
-- PHP 8.x dengan ekstensi: `intl`, `mbstring`, `json`, `mysqlnd`, `curl`, `gd`, `xml`
-- Composer
-- MySQL/MariaDB
-- Web server (Apache/Nginx) atau PHP built-in server
+- Apache/Nginx, atau `php spark serve` untuk lokal
 
 ## Instalasi
 
-1. Clone repo dan masuk ke direktori proyek.
-   ```bash
-   git clone <repo-url>
-   cd e-office
+1. Install dependensi: `composer install`
+2. Buat database, lalu **impor dump database dasar**. Migrasi tidak membuat tabel inti seperti `users`, `pegawais`, dan `mahasiswa`. Minta dump ke pengelola proyek.
+3. Buat file `.env` di root proyek:
+
+   ```ini
+   CI_ENVIRONMENT = development
+   app.baseURL = 'http://localhost:8080/'
+
+   database.default.hostname = localhost
+   database.default.database = nama_database
+   database.default.username = user_database
+   database.default.password = password_database
+   database.default.DBDriver = MySQLi
+
+   TOKEN_SECRET = 'isi-dengan-string-acak-yang-panjang'
+   NANOID_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz'
+
+   # Opsional, untuk integrasi Simaster
+   SIMASTER_TOKEN1 =
+   SIMASTER_TOKEN2 =
    ```
 
-2. Install dependensi PHP.
-   ```bash
-   composer install
-   ```
+4. Jalankan migrasi: `php spark migrate`
+5. Jalankan: `php spark serve`, lalu buka `http://localhost:8080`
 
-3. Siapkan environment.
-   ```bash
-   copy env .env        # Windows
-   # cp env .env        # Linux/Mac
-   ```
-   Lalu sesuaikan nilai penting di `.env`:
-   - `CI_ENVIRONMENT` (`development` / `production`)
-   - `app.baseURL`
-   - `database.default.hostname/database/username/password/DBDriver/port`
-   - `TOKEN_SECRET` dan konfigurasi mail/firebase (jika dipakai)
+**Peringatan:** jangan jalankan `php spark db:seed DatabaseSeeder` pada database yang sudah berisi data. Beberapa seeder mengosongkan tabel.
 
-4. Buat database (sesuai `database.default.database`), lalu jalankan migrasi.
-   ```bash
-   php spark migrate
-   ```
+## Akun uji coba
 
-5. (Opsional) Jalankan seeder/import data ruang jika diperlukan.
-   ```bash
-   php run_seeder_ruang.php
-   ```
+1. Daftar lewat `/auth/daftar`. NIM, nama, dan prodi terisi otomatis hanya untuk email UGM.
+2. Akun mahasiswa harus diaktifkan admin lewat menu `/mahasiswa` sebelum bisa login.
 
-6. Jalankan aplikasi.
-   ```bash
-   php spark serve
-   ```
-   Aplikasi tersedia di `http://localhost:8080` (atau sesuai `baseURL`). Untuk production, arahkan document root web server ke folder `public/`.
+## Hak akses peminjaman
 
-## Struktur Direktori (ringkas)
+| Peran | Edit | Hapus |
+|---|---|---|
+| Pemilik surat | Sebelum diverifikasi | Sebelum diverifikasi |
+| Admin dan verifikator peminjaman | Ya | Ya |
+| Peran verifikator, departemen, wadek, dekan lainnya | Ya | Tidak |
+
+Surat jawaban bisa diunduh setelah statusnya terverifikasi (`status = 2`). PDF disimpan di tabel `validasi`, sehingga perubahan template tidak berlaku pada surat yang sudah dibuat.
+
+## Halaman utama
+
+| Halaman | URL |
+|---|---|
+| Daftar dan kalender | `/suratpeminjaman` |
+| Ajukan peminjaman | `/suratpeminjaman/create` |
+| Dashboard verifikator | `/suratpeminjaman/dashboard` |
+| Ruang dan gedung | `/ruang`, `/gedung` |
+
+## Struktur
 
 ```text
-app/
-  Controllers/    # Logika aplikasi (Suratpeminjaman, Ruang, Gedung, Auth, dll.)
-  Models/         # Model database
-  Entities/       # Entity
-  Views/          # Tampilan (surat-peminjaman, surat-tugas, layout, dll.)
-  Database/
-    Migrations/   # Migrasi skema
-  Config/         # Konfigurasi (Routes, Database, Filters, dll.)
-public/           # Document root (index.php, assets, upload)
-writable/         # Cache, logs, session, uploads (harus writable)
+app/Controllers   logika aplikasi (utama: Suratpeminjaman.php)
+app/Models        akses database
+app/Views         tampilan (surat: surat-peminjaman/print.php)
+app/Database      migrasi dan seeder
+public/           document root web server
+writable/         cache, log, session (harus bisa ditulis)
 ```
-
-## Modul Peminjaman Ruang
-
-- Form pengajuan: `/suratpeminjaman/create`
-- Daftar/tabel & kalender: `/suratpeminjaman`
-- Dashboard verifikator: `/suratpeminjaman/dashboard`
-- Master ruang/gedung: `/ruang`, `/gedung`
-
-Catatan: fitur “Fasilitas Tambahan” pada peminjaman menyimpan data ke kolom `surat_peminjaman.fasilitas_tambahan` (JSON). Pastikan migrasi terbaru sudah dijalankan (`php spark migrate`).
-
-## Pengujian
-
-```bash
-composer test
-# atau
-./vendor/bin/phpunit
-```
-
-## Konfigurasi Penting
-
-- Jangan commit kredensial/secret (`.env`, service account, token). Gunakan variabel environment/secret manager di server.
-- Pastikan folder `writable/` dapat ditulis oleh web server.
-- Set `CI_ENVIRONMENT = production` dan matikan debug saat deploy.
-
-## Lisensi
-
-Internal project. Lihat kebutuhan lisensi institusi/repo ini.
