@@ -663,76 +663,48 @@ function convertDays($daysString) {
       }
     });
 
-    // Attach a click event to the "Cari" button
-    $("#cariButton").click(function() {
-      checkInDate = $("#checkInDate").val();
-      checkOutDate = $("#checkOutDate").val();
-      var gedungId = $("#gedung_id").val();
-      
-      $('#ruangList .ruang-checkbox').prop('checked', false);
-      batchSelectedRuang = [];
-      // Perform an AJAX request to load data from the API
-      $.ajax({
-        url: "<?= base_url('api/ruang') ?>",
-        method: "GET",
-        data: {
-            q: $("#q").val(),
-            gedung_id: gedungId,
-        },
-        beforeSend: function() {
-            $("#ruangList").html("Sedang memuat...");
-        },
-        success: function(data) {
-          // Clear the existing content
-          $("#ruangList").empty();
+    function rupiah(n) {
+      return 'Rp ' + parseInt(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
 
-          if (data.data.length == 0) {
-            $("#ruangList").html("Tidak ada data ruang");
-            return;
-          }
-          // Simplified loop
-          for (var i = 0; i < data.data.length; i++) {
-            if (gedungId && gedungId != data.data[i].gedung.id) {
-              continue;
-            }
-            var ruang = data.data[i];
-            var foto = (ruang.foto && ruang.foto[0]) ? `upload/foto_ruang/${ruang.foto[0]}` : 'img/ruang.jpg';
+    function teks(s) {
+      return $('<div>').text(s == null ? '' : String(s)).html();
+    }
 
-            var gedungName = ruang.gedung.nama_gedung || "Tidak ada nama";
-
-            var listItem = `
-              <div class="list-group-item list-group-item-action d-flex align-items-center ruang-list-item" style="cursor:pointer;">
-                <input type="checkbox" class="mr-2 ruang-checkbox" value="${ruang.id}" onclick="event.stopPropagation();" />
-                <div class="media">
-                    <img src="<?= base_url() ?>${foto}" style="height:100px;" class="mr-3" alt="...">
-                    <div class="media-body">
-                        <h5 class="mt-0">${ruang.nama_ruang} - ${gedungName}</h5>
-                        <input type="hidden" value="${ruang.id}">
-                        <p>
-                          Kapasitas: ${ruang.kapasitas || '-'}<br />
-                          Lantai: ${ruang.lokasi || '-'}<br />
-                          Tipe: ${ruang.fasilitas || '-'}<br />
-                          ${ruang.catatan ? 'Catatan: ' + ruang.catatan + '<br />' : ''}
-                          Harga Sewa: Rp ${parseInt(ruang.harga_sewa_bawaan || 0).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} / hari
-                        </p>
-                    </div>
-                </div>
+    function ruangItem(ruang) {
+      var khusus = parseInt(ruang.ruang_khusus) === 1;
+      var foto = (ruang.foto && ruang.foto[0]) ? `upload/foto_ruang/${ruang.foto[0]}` : 'img/ruang.jpg';
+      var gedungName = (ruang.gedung && ruang.gedung.nama_gedung) || 'Tidak ada nama';
+      var harga;
+      if (khusus) {
+        harga = `Harga Sewa:<br />&nbsp;&nbsp;<strong>Internal UGM:</strong> ${rupiah(ruang.harga_sewa_bawaan)}<br />&nbsp;&nbsp;<strong>Eksternal UGM:</strong> ${rupiah(ruang.harga_sewa_eksternal)}`;
+      } else if (parseFloat(ruang.harga_sewa_bawaan) > 0) {
+        harga = `Harga Sewa: ${rupiah(ruang.harga_sewa_bawaan)} / hari`;
+      } else {
+        harga = 'Harga Sewa: Gratis';
+      }
+      return `
+        <div class="list-group-item list-group-item-action d-flex align-items-center ruang-list-item" style="cursor:pointer;">
+          <input type="checkbox" class="mr-2 ruang-checkbox" value="${ruang.id}" onclick="event.stopPropagation();" />
+          <div class="media">
+              <img src="<?= base_url() ?>${foto}" style="height:100px;" class="mr-3" alt="...">
+              <div class="media-body">
+                  <h5 class="mt-0">${teks(ruang.nama_ruang)} - ${teks(gedungName)}</h5>
+                  <input type="hidden" value="${ruang.id}">
+                  <p>
+                    Kapasitas: ${teks(ruang.kapasitas || '-')}<br />
+                    Lantai: ${teks(ruang.lokasi || '-')}<br />
+                    Fasilitas: ${teks(ruang.fasilitas || '-')}<br />
+                    ${ruang.catatan ? 'Catatan: ' + teks(ruang.catatan) + '<br />' : ''}
+                    ${harga}
+                  </p>
               </div>
-            `;
-            $("#ruangList").append(listItem);
-          }
-        },
-        error: function() {
-          
-            alert("Failed to load data from the API.");
-        }
-      });
-    });
+          </div>
+        </div>`;
+    }
 
-    // Live search for ruang as user types in the #q input
-    $('#q').on('keyup', function() {
-      let searchVal = $(this).val();
-      let gedungId = $('#gedung_id').val();
+    function loadRuang(searchVal) {
+      var gedungId = $("#gedung_id").val();
       $('#ruangList .ruang-checkbox').prop('checked', false);
       batchSelectedRuang = [];
       $.ajax({
@@ -746,44 +718,42 @@ function convertDays($daysString) {
           $("#ruangList").html("Sedang memuat...");
         },
         success: function(data) {
+          var khusus = [], biasa = [];
+          $.each(data.data, function(i, ruang) {
+            if (gedungId && ruang.gedung && gedungId != ruang.gedung.id) return;
+            (parseInt(ruang.ruang_khusus) === 1 ? khusus : biasa).push(ruang);
+          });
           $("#ruangList").empty();
-          if (data.data.length == 0) {
+          if (khusus.length + biasa.length === 0) {
             $("#ruangList").html("Tidak ada data ruang");
             return;
           }
-          for (var i = 0; i < data.data.length; i++) {
-            if (gedungId && gedungId != data.data[i].gedung.id) {
-              continue;
+          if (khusus.length) {
+            $("#ruangList").append('<div class="list-group-item bg-light font-weight-bold">Ruang Khusus (Berbayar)</div>');
+            $.each(khusus, function(i, ruang) { $("#ruangList").append(ruangItem(ruang)); });
+          }
+          if (biasa.length) {
+            if (khusus.length) {
+              $("#ruangList").append('<div class="list-group-item bg-light font-weight-bold">Ruang Lainnya</div>');
             }
-            var ruang = data.data[i];
-            var foto = (ruang.foto && ruang.foto[0]) ? `upload/foto_ruang/${ruang.foto[0]}` : 'img/ruang.jpg';
-            var gedungName = ruang.gedung.nama_gedung || "Tidak ada nama";
-            var listItem = `
-              <div class="list-group-item list-group-item-action d-flex align-items-center ruang-list-item" style="cursor:pointer;">
-                <input type="checkbox" class="mr-2 ruang-checkbox" value="${ruang.id}" onclick="event.stopPropagation();" />
-                <div class="media">
-                    <img src="<?= base_url() ?>${foto}" style="height:100px;" class="mr-3" alt="...">
-                    <div class="media-body">
-                        <h5 class="mt-0">${ruang.nama_ruang} - ${gedungName}</h5>
-                        <input type="hidden" value="${ruang.id}">
-                        <p>
-                          Kapasitas: ${ruang.kapasitas || '-'}<br />
-                          Lantai: ${ruang.lokasi || '-'}<br />
-                          Tipe: ${ruang.fasilitas || '-'}<br />
-                          ${ruang.catatan ? 'Catatan: ' + ruang.catatan + '<br />' : ''}
-                          Harga Sewa: Rp ${parseInt(ruang.harga_sewa_bawaan || 0).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} / hari
-                        </p>
-                    </div>
-                </div>
-              </div>
-            `;
-            $("#ruangList").append(listItem);
+            $.each(biasa, function(i, ruang) { $("#ruangList").append(ruangItem(ruang)); });
           }
         },
         error: function() {
           $("#ruangList").html('<span style="color:red">Gagal memuat data ruang</span>');
         }
       });
+    }
+
+    // Tombol "Cari" dan pencarian langsung saat mengetik memakai fungsi yang sama
+    $("#cariButton").click(function() {
+      checkInDate = $("#checkInDate").val();
+      checkOutDate = $("#checkOutDate").val();
+      loadRuang($("#q").val());
+    });
+
+    $('#q').on('keyup', function() {
+      loadRuang($(this).val());
     });
 
     $("#reservationBack").click(function() {
@@ -907,3 +877,6 @@ document.getElementById('surat_pengajuan').addEventListener('change', function (
 </script>
 
 <?= $this->endSection() ?>
+
+
+

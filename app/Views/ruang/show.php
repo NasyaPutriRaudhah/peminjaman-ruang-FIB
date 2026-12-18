@@ -25,8 +25,12 @@
         <tr><th>Lokasi</th><td><?= esc($row->lokasi ?: '-') ?></td></tr>
         <tr><th>Kapasitas</th><td><?= $row->kapasitas ? (int) $row->kapasitas . ' orang' : '-' ?></td></tr>
         <tr><th>Fasilitas</th><td><?= nl2br(esc($row->fasilitas ?: '-')) ?></td></tr>
+        <tr><th>Ruang khusus (berbayar)</th><td><?= (bool) ($row->ruang_khusus ?? 0) ? 'Ya' : 'Tidak' ?></td></tr>
+        <?php if ((bool) ($row->ruang_khusus ?? 0)) : ?>
+        <tr><th>Harga Eksternal UGM</th><td>Rp <?= number_format((float) $row->harga_sewa_eksternal, 0, ',', '.') ?></td></tr>
+        <?php endif ?>
         <tr><th>Dapat dipinjam</th><td><?= (bool) $row->dapat_disewa ? 'Ya' : 'Tidak' ?></td></tr>
-        <tr><th>Harga sewa / hari</th><td><?= (float) $row->harga_sewa_bawaan > 0 ? 'Rp ' . number_format((float) $row->harga_sewa_bawaan, 0, ',', '.') : 'Gratis' ?></td></tr>
+        <tr><th><?= (bool) ($row->ruang_khusus ?? 0) ? 'Harga Internal UGM' : 'Harga sewa / hari' ?></th><td><?= (float) $row->harga_sewa_bawaan > 0 ? 'Rp ' . number_format((float) $row->harga_sewa_bawaan, 0, ',', '.') : 'Gratis' ?></td></tr>
         <tr><th>Catatan</th><td><?= nl2br(esc($row->catatan ?: '-')) ?></td></tr>
       </tbody>
     </table>

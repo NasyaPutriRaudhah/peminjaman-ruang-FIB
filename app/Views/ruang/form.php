@@ -83,16 +83,28 @@ $formAction     = site_url('ruang/' . $action) . ($action == 'update' ? '/' . $r
             </div>
           </div>
           <div class="form-group">
-            <label for="harga_sewa_bawaan">Harga sewa per hari (Rp)</label>
+            <label for="harga_sewa_bawaan">Harga sewa (Rp)</label>
             <input type="number" min="0" step="1000" id="harga_sewa_bawaan" class="form-control" name="harga_sewa_bawaan"
                    value="<?= esc($val('harga_sewa_bawaan', 0)) ?>">
-            <small class="text-muted">Isi 0 jika gratis. Angka ini hanya ditampilkan ke pemohon; total biaya tetap diisi verifikator di surat.</small>
+            <small class="text-muted">Isi 0 jika gratis. Untuk ruang khusus, isi dengan harga Internal UGM. Angka ini hanya ditampilkan ke pemohon; total biaya tetap diisi verifikator di surat.</small>
           </div>
           <div class="form-group form-check">
             <input type="hidden" name="dapat_disewa" value="0">
             <input type="checkbox" id="dapat_disewa" class="form-check-input" name="dapat_disewa" value="1"
                    <?= $action == 'store' || (bool) $val('dapat_disewa', 1) ? 'checked' : '' ?>>
             <label class="form-check-label" for="dapat_disewa">Dapat dipinjam</label>
+          </div>
+          <div class="form-group form-check">
+            <input type="hidden" name="ruang_khusus" value="0">
+            <input type="checkbox" id="ruang_khusus" class="form-check-input" name="ruang_khusus" value="1"
+                   <?= (bool) $val('ruang_khusus', 0) ? 'checked' : '' ?>>
+            <label class="form-check-label" for="ruang_khusus">Ruang khusus (berbayar)</label>
+          </div>
+          <div class="form-group">
+            <label for="harga_sewa_eksternal">Harga sewa Eksternal UGM (Rp)</label>
+            <input type="number" min="0" step="1" id="harga_sewa_eksternal" class="form-control" name="harga_sewa_eksternal"
+                   value="<?= esc($val('harga_sewa_eksternal', 0)) ?>">
+            <small class="text-muted">Dipakai untuk ruang khusus. Harga Internal UGM diisi di kolom harga sewa di atas.</small>
           </div>
           <div class="form-group">
             <label for="fasilitas">Fasilitas ruang</label>

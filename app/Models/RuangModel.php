@@ -13,7 +13,7 @@ class RuangModel extends Model
     protected $returnType = \App\Entities\RuangEntity::class;
     protected $useSoftDeletes = false;
     protected $protectFields = true;
-    protected $allowedFields = ['gedung_id', 'departemen_id', 'nama_ruang', 'kode_ruang', 'kode_internal', 'tipe_ruang', 'kapasitas', 'fasilitas', 'dapat_disewa', 'harga_sewa_bawaan', 'lokasi', 'catatan', 'foto'];
+    protected $allowedFields = ['gedung_id', 'departemen_id', 'nama_ruang', 'kode_ruang', 'kode_internal', 'tipe_ruang', 'kapasitas', 'fasilitas', 'dapat_disewa', 'harga_sewa_bawaan', 'ruang_khusus', 'harga_sewa_eksternal', 'lokasi', 'catatan', 'foto'];
 
     // Dates
     protected $useTimestamps = false;
